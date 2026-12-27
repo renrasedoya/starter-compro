@@ -196,14 +196,20 @@ admin_page_head(
 
             <div class="wp-editor-box">
                 <label for="art_content" class="screen-reader-text">Isi artikel</label>
-                <div class="wp-toolbar">
-                    <button type="button" onclick="wrapText('<strong>', '</strong>')">Bold</button>
-                    <button type="button" onclick="wrapText('<em>', '</em>')">Italic</button>
-                    <button type="button" onclick="wrapText('<h2>', '</h2>')">Subjudul H2</button>
-                    <button type="button" onclick="wrapText('<h3>', '</h3>')">Subjudul H3</button>
-                    <button type="button" onclick="wrapText('<ul>\n  <li>', '</li>\n</ul>', '</li>\n  <li>')">Daftar Bullet</button>
-                    <button type="button" onclick="wrapText('<a href=&quot;https://&quot;>', '</a>')">Link</button>
+                <div class="wp-editor-tabs">
+                    <button type="button" data-editor-tab="visual" aria-pressed="false">Visual</button>
+                    <button type="button" data-editor-tab="html" aria-pressed="true">HTML</button>
                 </div>
+                <div class="wp-toolbar">
+                    <button type="button" data-format="bold">Bold</button>
+                    <button type="button" data-format="italic">Italic</button>
+                    <button type="button" data-format="h2">Subjudul H2</button>
+                    <button type="button" data-format="h3">Subjudul H3</button>
+                    <button type="button" data-format="ul">Daftar Bullet</button>
+                    <button type="button" data-format="link">Link</button>
+                </div>
+                <!-- Yang tersimpan selalu isi textarea. Tab Visual diisi dan disalin ke textarea oleh admin.js -->
+                <div id="art_visual" class="wp-visual" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi artikel" data-placeholder="Tulis isi artikel di sini..." hidden></div>
                 <textarea id="art_content" name="content" rows="18" class="wp-textarea" placeholder="Tulis isi artikel di sini. Boleh teks biasa (pisahkan paragraf dengan Enter 2x) atau HTML dasar..."><?= e($article['content']) ?></textarea>
             </div>
 
@@ -306,16 +312,6 @@ admin_page_head(
 </form>
 
 <script>
-function wrapText(openTag, closeTag, lineSeparator) {
-  var ta = document.getElementById('art_content');
-  if (!ta) return;
-  var start = ta.selectionStart, end = ta.selectionEnd;
-  var selected = ta.value.substring(start, end) || 'Teks di sini';
-  if (lineSeparator) selected = selected.trim().split(/\s*\n\s*/).join(lineSeparator);
-  ta.setRangeText(openTag + selected + closeTag, start, end, 'end');
-  ta.focus();
-}
-
 (function () {
   var isEdit = <?= $isEdit ? 'true' : 'false' ?>;
   var titleEl = document.getElementById('art_title');
