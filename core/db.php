@@ -23,6 +23,11 @@ function db(): PDO
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 
+    // Hanya bisa dibaca akun hosting ini, jadi tetap terlindungi walau server mengabaikan .htaccess
+    if (fileperms(DB_PATH) & 0077) {
+        @chmod(DB_PATH, 0600);
+    }
+
     $pdo->exec('PRAGMA busy_timeout = 5000;');
     $pdo->exec('PRAGMA foreign_keys = ON;');
 

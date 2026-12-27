@@ -6,10 +6,10 @@ declare(strict_types=1);
  *   php -S localhost:8000 router.php
  * (Di cPanel / Apache, routing ditangani otomatis oleh .htaccess)
  */
-$uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$uriPath = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 
 // Blokir akses langsung ke folder & file sensitif seperti .htaccess
-if (preg_match('#^/(storage|core)(/|$)|/\.(git|env)|\.(sqlite3?|db)(-(wal|shm|journal))?$#i', $uriPath)) {
+if (preg_match('#^/(storage|core)(/|$)|^/frontend/.+\.php$|/\.(?!well-known)|/(error_log|php\.ini)$|\.(md|log|sql|bak|zip)$|\.(sqlite3?|db)([-.][^/]*)?$#i', $uriPath)) {
     http_response_code(403);
     echo '403 Forbidden';
     return true;

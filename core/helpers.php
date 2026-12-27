@@ -112,11 +112,8 @@ function get_setting(string $key, string $default = ''): string
 
 function save_setting(string $key, string $value): void
 {
-    $stmt = db()->prepare('
-        INSERT INTO settings (key, value) VALUES (?, ?)
-        ON CONFLICT(key) DO UPDATE SET value = excluded.value
-    ');
-    $stmt->execute([$key, $value]);
+    // Sengaja bukan ON CONFLICT ... DO UPDATE: hosting lama masih memakai SQLite di bawah 3.24
+    db()->prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')->execute([$key, $value]);
 }
 
 function csrf_token(): string
@@ -164,14 +161,17 @@ function is_safe_redirect_path(string $path): bool
     return preg_match('#^/(?!/)[^\\\\\x00-\x1f\x7f]*\z#', $path) === 1;
 }
 
+/** "0812-3456-7890", "+62 812 3456 7890", atau "812-3456-7890" menjadi "6281234567890". */
+function normalize_whatsapp(string $number): string
+{
+    // shortcut: nomor luar negeri berawalan 8 (Jepang 81, Cina 86) ikut dianggap nomor Indonesia, bedakan lewat tanda "+" bila dibutuhkan
+    $digits = preg_replace('/[^0-9]/', '', $number) ?? '';
+    return preg_replace('/^(62)?0+|^(?=8)/', '62', $digits) ?? '';
+}
+
 function whatsapp_url(?string $message = null): string
 {
-    $rawNumber = get_setting('whatsapp_number', '6281234567890');
-    $number = preg_replace('/[^0-9]/', '', $rawNumber) ?? '6281234567890';
-    if (str_starts_with($number, '0')) {
-        $number = '62' . substr($number, 1);
-    }
-    $url = 'https://wa.me/' . $number;
+    $url = 'https://wa.me/' . normalize_whatsapp(get_setting('whatsapp_number', '6281234567890'));
     if ($message !== null && trim($message) !== '') {
         $url .= '?text=' . rawurlencode($message);
     }
@@ -203,22 +203,36 @@ function render_article_content(string $content): string
         return '';
     }
 
-    // Jika konten sudah memakai tag HTML blok umum, bersihkan tag berbahaya lalu tampilkan
-    if (preg_match('/<(p|h2|h3|h4|ul|ol|blockquote|div)\b/i', $trimmed)) {
-        return sanitize_html($trimmed);
-    }
+    // Teks tanpa tag HTML ditampilkan apa adanya. "<" yang bukan awal tag ("usia <17 tahun") juga teks biasa
+    $hasTags = preg_match('#<(p|h2|h3|h4|ul|ol|li|blockquote|div|strong|b|em|i|u|a|img|br|hr)[\s/>]#i', $trimmed) === 1;
+    $html = $hasTags ? sanitize_html(preg_replace('#<(?![a-z/!])#i', '&lt;', $trimmed) ?? '') : e($trimmed);
 
-    // Jika teks biasa, ubah baris kosong menjadi paragraf rapi (tag inline seperti <strong> tetap berlaku)
-    $hasInlineTags = preg_match('#<(strong|b|em|i|u|a|img|br|hr|li)[\s/>]#i', $trimmed) === 1;
-    $paragraphs = preg_split("/\r?\n\s*\r?\n/", $trimmed) ?: [$trimmed];
-    $html = '';
-    foreach ($paragraphs as $p) {
-        $p = trim($p);
-        if ($p !== '') {
-            $html .= '<p>' . nl2br($hasInlineTags ? $p : e($p)) . '</p>' . "\n";
+    // Teks di luar subjudul & daftar dijadikan paragraf: baris kosong = paragraf baru, Enter sekali = baris baru
+    $out = '';
+    $depth = 0;
+    foreach (preg_split('#(</?(?:p|h2|h3|h4|ul|ol|blockquote)>|<hr>)#', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [] as $i => $part) {
+        if ($i % 2 === 1) {
+            $depth += $part === '<hr>' ? 0 : ($part[1] === '/' ? -1 : 1);
+            $out .= $part;
+        } elseif ($depth > 0) {
+            $out .= $part;
+        } else {
+            foreach (preg_split('/\R\s*\R/', $part) ?: [] as $paragraph) {
+                $paragraph = trim($paragraph);
+                $out .= $paragraph !== '' ? '<p>' . nl2br($paragraph) . "</p>\n" : '';
+            }
         }
     }
-    return $hasInlineTags ? sanitize_html($html) : $html;
+    return $out;
+}
+
+/** Cuplikan teks polos dari isi artikel, dipakai saat ringkasan dikosongkan. */
+function article_snippet(string $content, int $length): string
+{
+    // Spasi sebelum tag: "<p>Satu</p><p>Dua</p>" menjadi "Satu Dua", bukan "SatuDua"
+    $text = strip_tags(preg_replace(['#<(?![a-z/!])#i', '#<#'], ['&lt;', ' <'], $content) ?? '');
+    $text = preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '';
+    return mb_strimwidth(trim($text), 0, $length, '…', 'UTF-8');
 }
 
 /** Sanitizer whitelist: HTML disusun ulang dari nol, jadi hanya tag & atribut di daftar ini yang bisa lolos. */
@@ -226,7 +240,7 @@ function sanitize_html(string $html): string
 {
     // Tanpa ekstensi dom, pilih jalur aman: tampilkan sebagai teks biasa
     if (!class_exists('DOMDocument')) {
-        return nl2br(e(strip_tags($html)));
+        return e(strip_tags($html));
     }
 
     $doc = new DOMDocument();
@@ -401,6 +415,10 @@ function upload_image(array $file, string $prefix = 'img', array $allowedExts = 
     $imageInfo = @getimagesize($tmpName);
     if ($imageInfo === false || ($extByMime[$imageInfo['mime']] ?? '') !== $ext) {
         return ['ok' => false, 'error' => 'File ini rusak atau bukan gambar yang valid.'];
+    }
+    // Gambar asli tidak berisi kode program. Tolak gambar yang disisipi skrip
+    if (preg_match('/<\?php|<script|__HALT_COMPILER/i', (string) file_get_contents($tmpName)) !== 0) {
+        return ['ok' => false, 'error' => 'File ini berisi kode program, jadi tidak bisa dipakai sebagai gambar.'];
     }
 
     if (!is_dir(UPLOADS_DIR)) {

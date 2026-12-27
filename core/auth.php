@@ -1,9 +1,23 @@
 <?php
 declare(strict_types=1);
 
+/** Penanda sesi yang ikut berubah saat password diganti dan berbeda di setiap website. */
+function admin_session_key(string $passwordHash): string
+{
+    return hash('sha256', $passwordHash);
+}
+
 function is_logged_in(): bool
 {
-    return !empty($_SESSION['admin_user_id']) && is_int($_SESSION['admin_user_id']);
+    $id = $_SESSION['admin_user_id'] ?? null;
+    if (!is_int($id)) {
+        return false;
+    }
+
+    // Folder sesi bisa dipakai bersama oleh website lain di akun hosting yang sama, jadi ID user saja tidak cukup
+    $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    return hash_equals(admin_session_key((string) $stmt->fetchColumn()), (string) ($_SESSION['admin_session_key'] ?? ''));
 }
 
 function current_admin(): ?array
@@ -27,28 +41,53 @@ function require_admin(): void
 }
 
 const LOGIN_MAX_ATTEMPTS = 5;
-const LOGIN_WINDOW_SECONDS = 15 * 60;
+const CONTACT_MAX_MESSAGES = 10;
+const ATTEMPT_WINDOW_SECONDS = 15 * 60;
 
-function attempt_login(string $username, string $password): array
+/** Kunci pembatas untuk satu pengunjung, misalnya "login:203.0.113.7". */
+function attempt_key(string $action): string
 {
     // shortcut: di belakang proxy/CDN semua pengunjung bisa terbaca satu IP, pakai mod_remoteip di server bila itu terjadi
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    $now = time();
-    $windowStart = $now - LOGIN_WINDOW_SECONDS;
 
+    // Satu pelanggan IPv6 memegang jutaan alamat, jadi yang dihitung jaringannya (/64). "::ffff:1.2.3.4" adalah IPv4 biasa
+    $bin = @inet_pton($ip);
+    if ($bin !== false && strlen($bin) === 16 && !str_starts_with($bin, str_repeat("\0", 10) . "\xff\xff")) {
+        $ip = bin2hex(substr($bin, 0, 8));
+    }
+    return $action . ':' . $ip;
+}
+
+/** Catat satu percobaan. Hasil 0 berarti masih dalam batas, selain itu perkiraan menit sampai boleh mencoba lagi. */
+function record_attempt(string $key, int $max): int
+{
+    $now = time();
+    $windowStart = $now - ATTEMPT_WINDOW_SECONDS;
+
+    // Tabel login_attempts juga dipakai untuk form kontak, dibedakan oleh awalan kuncinya
     db()->prepare('DELETE FROM login_attempts WHERE attempted_at <= ?')->execute([$windowStart]);
 
-    // Percobaan dicatat sebelum password dicek, dalam satu query, agar request paralel tidak lolos dari batas
+    // Dicek dan dicatat dalam satu query, agar request paralel tidak lolos dari batas
     $record = db()->prepare('
         INSERT INTO login_attempts (ip, attempted_at)
-        SELECT :ip, :now WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = :ip2) < ' . LOGIN_MAX_ATTEMPTS
+        SELECT :key, :now WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = :key2) < ' . $max
     );
-    $record->execute([':ip' => $ip, ':now' => $now, ':ip2' => $ip]);
+    $record->execute([':key' => $key, ':now' => $now, ':key2' => $key]);
+    if ($record->rowCount() > 0) {
+        return 0;
+    }
 
-    if ($record->rowCount() === 0) {
-        $oldest = db()->prepare('SELECT MIN(attempted_at) FROM login_attempts WHERE ip = ?');
-        $oldest->execute([$ip]);
-        $minutes = max(1, (int) ceil(((int) $oldest->fetchColumn() - $windowStart) / 60));
+    $oldest = db()->prepare('SELECT MIN(attempted_at) FROM login_attempts WHERE ip = ?');
+    $oldest->execute([$key]);
+    return max(1, (int) ceil(((int) $oldest->fetchColumn() - $windowStart) / 60));
+}
+
+function attempt_login(string $username, string $password): array
+{
+    // Dicatat sebelum password dicek
+    $attemptKey = attempt_key('login');
+    $minutes = record_attempt($attemptKey, LOGIN_MAX_ATTEMPTS);
+    if ($minutes > 0) {
         return ['ok' => false, 'error' => 'Terlalu banyak percobaan login yang gagal. Demi keamanan, silakan coba lagi sekitar ' . $minutes . ' menit lagi.'];
     }
 
@@ -60,11 +99,14 @@ function attempt_login(string $username, string $password): array
         return ['ok' => false, 'error' => 'Username atau password salah.'];
     }
 
-    db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([$ip]);
+    db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([$attemptKey]);
 
+    // ID sesi dan token CSRF dari sebelum login tidak boleh berlaku lagi
     session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
     $_SESSION['admin_user_id'] = (int) $user['id'];
     $_SESSION['admin_username'] = (string) $user['username'];
+    $_SESSION['admin_session_key'] = admin_session_key((string) $user['password_hash']);
     return ['ok' => true];
 }
 
@@ -123,6 +165,10 @@ function change_admin_password(int $userId, string $currentPassword, string $new
     $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
     $upd = db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
     $upd->execute([$newHash, $userId]);
+
+    // Perangkat lain yang masih login otomatis keluar, hanya sesi ini yang berlanjut
+    session_regenerate_id(true);
+    $_SESSION['admin_session_key'] = admin_session_key($newHash);
 
     return ['ok' => true, 'message' => 'Password admin berhasil diperbarui.'];
 }
