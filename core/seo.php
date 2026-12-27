@@ -200,15 +200,14 @@ function render_footer_hooks(): void
         cta_location: ctaLocation,
         link_url: linkUrl
       });
-    } else {
-      window.dataLayer.push({
-        event: 'cta_click',
-        cta_type: ctaType,
-        cta_label: ctaLabel,
-        cta_location: ctaLocation,
-        link_url: linkUrl
-      });
     }
+    window.dataLayer.push({
+      event: 'cta_click',
+      cta_type: ctaType,
+      cta_label: ctaLabel,
+      cta_location: ctaLocation,
+      link_url: linkUrl
+    });
   });
 })();
 </script>

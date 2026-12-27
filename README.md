@@ -10,15 +10,15 @@ Dirancang khusus untuk pemilik bisnis & peserta workshop non-teknis: **tanpa Com
 - **Admin Panel ala WordPress (`/admin`):**
   - Dashboard ringkasan artikel & pesan masuk.
   - Manajemen Artikel dengan layout 2 kolom + **Kotak SEO ala Yoast** (preview Google & hitung karakter) + upload Featured Image.
-  - Manajemen Kategori.
+  - Manajemen Kategori (tambah, edit nama/slug, hapus).
   - Inbox Form Kontak (tandai sudah dibaca / belum dibaca, hapus pesan).
-  - Pengaturan Identitas Situs, Logo, **Header / Body / Footer Scripts** (untuk GTM, GA4, Meta Pixel), dan Ganti Password Admin.
+  - Pengaturan Identitas Situs, Logo, Favicon, Default OG Image, **Header / Body / Footer Scripts** (untuk GTM, GA4, Meta Pixel), dan Ganti Password Admin.
 - **Database SQLite Otomatis:** Saat pertama kali dibuka, file `storage/database.sqlite` langsung dibuat & diisi contoh artikel + kategori secara otomatis.
 - **SEO Otomatis:** Meta title, meta description, Open Graph, `rel="canonical"` bersih (bebas parameter UTM), JSON-LD `Organization` (beranda) & `Article` (detail artikel), serta `/sitemap.xml` dan `/robots.txt` dinamis.
 - **Siap Google Tag Manager (GA4-Standard `dataLayer`):**
   - `page_context` otomatis di setiap halaman (`page_type`, `page_title`, ditambah `article_category`, `article_slug`, `article_title` di halaman artikel).
   - `generate_lead` (`form_name: "contact_form"`) otomatis saat form kontak berhasil dikirim.
-  - `whatsapp_click` & `cta_click` otomatis saat tombol dengan atribut `data-cta` diklik.
+  - `cta_click` otomatis saat tombol dengan atribut `data-cta` diklik, ditambah `whatsapp_click` khusus tombol WhatsApp.
 - **Aman untuk Vibe Coding:** Sudah ada file `CLAUDE.md` dan `AGENTS.md` yang mengunci folder `core/`, `admin/`, dan `storage/` agar AI hanya mengubah tampilan di `frontend/` dan `assets/`.
 
 ---
@@ -41,7 +41,9 @@ Lalu buka di browser:
 - **Username:** `admin`
 - **Password:** `admin123`
 
-> **Penting:** Segera ganti password di menu **Pengaturan → Ganti Password Admin** setelah website online di hosting.
+> **Penting:** Segera ganti password di menu **Pengaturan → Ganti Password Admin** setelah website online di hosting (minimal 8 karakter). Selama masih memakai `admin123`, peringatan akan terus muncul di Admin Panel.
+>
+> Setelah 5 kali login gagal dalam 15 menit, login dari alamat IP tersebut dikunci sementara. Cukup tunggu sesuai menit yang tertulis di layar.
 
 ---
 
@@ -86,7 +88,7 @@ starter-compro/
 ## 4. Cara Deploy ke cPanel Shared Hosting (Lewat Git Version Control)
 
 1. Login ke **cPanel** hosting Anda.
-2. Pastikan versi PHP hosting minimal **PHP 8.0 / 8.1 / 8.2 / 8.3** dan ekstensi **pdo_sqlite** aktif (di menu *Select PHP Version*).
+2. Pastikan versi PHP hosting minimal **PHP 8.0 / 8.1 / 8.2 / 8.3** dan ekstensi **pdo_sqlite**, **dom**, **fileinfo**, dan **mbstring** aktif (di menu *Select PHP Version*).
 3. Buka menu **Git™ Version Control** → klik **Create**.
 4. Masukkan URL repository GitHub Anda, dan arahkan *Repository Path* ke folder domain (misalnya `public_html` atau folder subdomain Anda).
 5. Klik **Create**. Setelah selesai, klik **Manage → Pull or Deploy → Update from Remote**.
@@ -101,7 +103,7 @@ starter-compro/
 |---|---|---|
 | `page_context` | Saat halaman dimuat | `page_type` (`home`, `article_list`, `article_detail`, `contact`), `page_title`, (+ `article_category`, `article_slug`, `article_title` di detail artikel) |
 | `whatsapp_click` | Saat tombol dengan `data-cta="whatsapp"` diklik | `cta_label`, `cta_location`, `link_url` |
-| `cta_click` | Saat tombol dengan `data-cta="..."` lain diklik | `cta_type`, `cta_label`, `cta_location`, `link_url` |
+| `cta_click` | Saat tombol apa pun dengan `data-cta="..."` diklik, termasuk WhatsApp (`cta_type: "whatsapp"`) | `cta_type`, `cta_label`, `cta_location`, `link_url` |
 | `generate_lead` | Saat Form Kontak berhasil terkirim | `form_name: "contact_form"` |
 
 Untuk memasang Google Tag Manager, cukup login ke `/admin` → **Pengaturan** → tempel kode GTM `<head>` di **Header Scripts** dan kode GTM `<noscript>` di **Body Scripts**, lalu klik **Simpan Pengaturan**.
