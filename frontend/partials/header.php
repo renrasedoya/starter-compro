@@ -2,7 +2,8 @@
 declare(strict_types=1);
 /** @var array $seo */
 /** @var array $settings */
-$currentPath = '/' . trim((string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'), '/');
+/** @var string $requestPath path tanpa nama subfolder, dihitung di index.php */
+$currentPath = $requestPath;
 $siteName = $settings['site_name'] ?? 'Company Profile';
 $siteLogo = trim((string) ($settings['site_logo'] ?? ''));
 $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?: $siteName, 0, 2));

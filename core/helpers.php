@@ -6,6 +6,13 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Ambil input teks dari $_GET/$_POST; input berbentuk array dianggap kosong. */
+function input_string(array $source, string $key): string
+{
+    $value = $source[$key] ?? '';
+    return is_string($value) ? trim($value) : '';
+}
+
 function slugify(string $text): string
 {
     $text = mb_strtolower(trim($text), 'UTF-8');
@@ -125,9 +132,9 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
-function verify_csrf(?string $token): bool
+function verify_csrf(mixed $token): bool
 {
-    if ($token === null || $token === '' || empty($_SESSION['csrf_token'])) {
+    if (!is_string($token) || $token === '' || empty($_SESSION['csrf_token'])) {
         return false;
     }
     return hash_equals((string) $_SESSION['csrf_token'], $token);
@@ -149,6 +156,12 @@ function flash_get(string $key): ?array
     $data = $_SESSION['flash'][$key];
     unset($_SESSION['flash'][$key]);
     return is_array($data) ? $data : null;
+}
+
+/** Hanya terima path internal: tolak "//host", backslash, dan karakter kontrol (browser mengabaikan tab/newline). */
+function is_safe_redirect_path(string $path): bool
+{
+    return preg_match('#^/(?!/)[^\\\\\x00-\x1f\x7f]*\z#', $path) === 1;
 }
 
 function whatsapp_url(?string $message = null): string
@@ -192,20 +205,114 @@ function render_article_content(string $content): string
 
     // Jika konten sudah memakai tag HTML blok umum, bersihkan tag berbahaya lalu tampilkan
     if (preg_match('/<(p|h2|h3|h4|ul|ol|blockquote|div)\b/i', $trimmed)) {
-        $allowed = '<p><br><h2><h3><h4><strong><b><em><i><u><ul><ol><li><blockquote><a><img><hr>';
-        return strip_tags($trimmed, $allowed);
+        return sanitize_html($trimmed);
     }
 
-    // Jika teks biasa, ubah baris kosong menjadi paragraf rapi
+    // Jika teks biasa, ubah baris kosong menjadi paragraf rapi (tag inline seperti <strong> tetap berlaku)
+    $hasInlineTags = preg_match('#<(strong|b|em|i|u|a|img|br|hr|li)[\s/>]#i', $trimmed) === 1;
     $paragraphs = preg_split("/\r?\n\s*\r?\n/", $trimmed) ?: [$trimmed];
     $html = '';
     foreach ($paragraphs as $p) {
         $p = trim($p);
         if ($p !== '') {
-            $html .= '<p>' . nl2br(e($p)) . '</p>' . "\n";
+            $html .= '<p>' . nl2br($hasInlineTags ? $p : e($p)) . '</p>' . "\n";
         }
     }
-    return $html;
+    return $hasInlineTags ? sanitize_html($html) : $html;
+}
+
+/** Sanitizer whitelist: HTML disusun ulang dari nol, jadi hanya tag & atribut di daftar ini yang bisa lolos. */
+function sanitize_html(string $html): string
+{
+    // Tanpa ekstensi dom, pilih jalur aman: tampilkan sebagai teks biasa
+    if (!class_exists('DOMDocument')) {
+        return nl2br(e(strip_tags($html)));
+    }
+
+    $doc = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    $doc->loadHTML(
+        '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body>' . $html . '</body></html>',
+        LIBXML_NONET
+    );
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+
+    $body = $doc->getElementsByTagName('body')->item(0);
+    return $body ? sanitize_children($body) : '';
+}
+
+function sanitize_children(DOMNode $parent): string
+{
+    static $allowedTags = [
+        'p' => [], 'br' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [],
+        'u' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [], 'hr' => [],
+        'a'   => ['href', 'title', 'target', 'rel', 'class', 'data-cta', 'data-cta-label', 'data-cta-location'],
+        'img' => ['src', 'alt', 'title', 'width', 'height', 'class'],
+    ];
+    static $droppedWithContent = [
+        'script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'noscript', 'textarea', 'select', 'title',
+    ];
+
+    $out = '';
+    foreach ($parent->childNodes as $node) {
+        if ($node instanceof DOMText) {
+            $out .= e($node->textContent);
+            continue;
+        }
+        if (!$node instanceof DOMElement) {
+            continue;
+        }
+
+        $tag = strtolower($node->nodeName);
+        if (in_array($tag, $droppedWithContent, true)) {
+            continue;
+        }
+        if (!isset($allowedTags[$tag])) {
+            $out .= sanitize_children($node);
+            continue;
+        }
+
+        $attrs = [];
+        foreach ($allowedTags[$tag] as $name) {
+            if ($node->hasAttribute($name)) {
+                $attrs[$name] = trim($node->getAttribute($name));
+            }
+        }
+        if (isset($attrs['href']) && !is_safe_content_url($attrs['href'], ['http', 'https', 'mailto', 'tel'])) {
+            unset($attrs['href']);
+        }
+        if ($tag === 'img' && !is_safe_content_url($attrs['src'] ?? '', ['http', 'https'])) {
+            continue;
+        }
+        if (isset($attrs['target'])) {
+            $attrs['target'] = '_blank';
+            $attrs['rel'] = trim(($attrs['rel'] ?? '') . ' noopener');
+        }
+
+        $out .= '<' . $tag;
+        foreach ($attrs as $name => $value) {
+            $out .= ' ' . $name . '="' . e($value) . '"';
+        }
+        $out .= '>';
+        if (!in_array($tag, ['br', 'hr', 'img'], true)) {
+            $out .= sanitize_children($node) . '</' . $tag . '>';
+        }
+    }
+    return $out;
+}
+
+function is_safe_content_url(string $url, array $allowedSchemes): bool
+{
+    // Browser mengabaikan spasi/karakter kontrol, jadi "java\tscript:" harus terbaca sebagai "javascript:"
+    $clean = preg_replace('/[\x00-\x20\x7f]+/', '', $url) ?? '';
+    if ($clean === '') {
+        return false;
+    }
+    if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $clean, $m)) {
+        return in_array(strtolower($m[1]), $allowedSchemes, true);
+    }
+    return true;
 }
 
 function upload_image(array $file, string $prefix = 'img'): array

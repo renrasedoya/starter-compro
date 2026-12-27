@@ -261,7 +261,7 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 
             <div>
                 <?php
-                $redirectTarget = '/#kontak';
+                $redirectTarget = url_path('/#kontak');
                 require __DIR__ . '/partials/contact-form.php';
                 ?>
             </div>

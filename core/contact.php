@@ -8,16 +8,16 @@ function handle_contact_submission(): array
     }
 
     // Honeypot anti-spam sederhana (harus kosong)
-    $honeypot = trim((string) ($_POST['website_url'] ?? ''));
+    $honeypot = input_string($_POST, 'website_url');
     if ($honeypot !== '') {
         // Pura-pura sukses untuk bot tanpa menyimpan ke database
         flash_set('contact_status', 'Terima kasih! Pesan Anda sudah kami terima.');
         return ['ok' => true];
     }
 
-    $name = trim((string) ($_POST['name'] ?? ''));
-    $contact = trim((string) ($_POST['contact'] ?? ''));
-    $message = trim((string) ($_POST['message'] ?? ''));
+    $name = input_string($_POST, 'name');
+    $contact = input_string($_POST, 'contact');
+    $message = input_string($_POST, 'message');
 
     if ($name === '' || mb_strlen($name) < 2) {
         return ['ok' => false, 'error' => 'Mohon isi nama lengkap Anda (minimal 2 karakter).'];
