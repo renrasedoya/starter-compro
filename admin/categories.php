@@ -60,88 +60,78 @@ foreach ($categories as $cat) {
     }
 }
 
-$flash = flash_get('admin_cats');
 admin_header('Kategori', 'categories');
+admin_page_head('Kategori', [], flash_get('admin_cats'));
 ?>
 
-<div class="wp-page-head">
-    <h1>Kategori Artikel</h1>
-</div>
-
-<?php if ($flash): ?>
-    <div class="wp-notice <?= $flash['type'] === 'error' ? 'wp-notice-error' : '' ?>"><?= e($flash['message']) ?></div>
-<?php endif; ?>
-
 <div class="wp-two-col">
-    <div class="wp-card">
-        <div class="wp-card-header"><?= $editing ? 'Edit Kategori' : 'Tambah Kategori Baru' ?></div>
-        <div class="wp-card-body">
-            <form method="POST" action="<?= e(url_path('/admin/categories.php')) ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="<?= $editing ? 'update' : 'add' ?>">
-                <?php if ($editing): ?>
-                    <input type="hidden" name="id" value="<?= (int) $editing['id'] ?>">
+    <div>
+        <h2><?= $editing ? 'Edit Kategori' : 'Tambah Kategori Baru' ?></h2>
+        <form method="POST" action="<?= e(url_path('/admin/categories.php')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="<?= $editing ? 'update' : 'add' ?>">
+            <?php if ($editing): ?>
+                <input type="hidden" name="id" value="<?= (int) $editing['id'] ?>">
+            <?php endif; ?>
+            <div class="wp-field">
+                <label for="cat_name">Nama</label>
+                <input type="text" id="cat_name" name="name" class="wp-input" required placeholder="Contoh: Berita Perusahaan" value="<?= e($editing['name'] ?? '') ?>">
+                <?php if (!$editing): ?>
+                    <div class="wp-help">Slug URL akan dibuat otomatis dari nama kategori.</div>
                 <?php endif; ?>
+            </div>
+            <?php if ($editing): ?>
                 <div class="wp-field">
-                    <label for="cat_name">Nama Kategori *</label>
-                    <input type="text" id="cat_name" name="name" class="wp-input" required placeholder="Contoh: Berita Perusahaan" value="<?= e($editing['name'] ?? '') ?>">
-                    <?php if (!$editing): ?>
-                        <div class="wp-help">Slug URL akan dibuat otomatis dari nama kategori.</div>
-                    <?php endif; ?>
+                    <label for="cat_slug">Slug URL</label>
+                    <input type="text" id="cat_slug" name="slug" class="wp-input" value="<?= e($editing['slug']) ?>">
+                    <div class="wp-help">Kosongkan agar dibuat dari nama. Jika slug diubah, link kategori lama yang sudah dibagikan tidak akan menampilkan artikel lagi.</div>
                 </div>
-                <?php if ($editing): ?>
-                    <div class="wp-field">
-                        <label for="cat_slug">Slug URL</label>
-                        <input type="text" id="cat_slug" name="slug" class="wp-input" value="<?= e($editing['slug']) ?>">
-                        <div class="wp-help">Kosongkan agar dibuat dari nama. Jika slug diubah, link kategori lama yang sudah dibagikan tidak akan menampilkan artikel lagi.</div>
-                    </div>
-                <?php endif; ?>
-                <button type="submit" class="wp-btn wp-btn-primary"><?= $editing ? 'Simpan Perubahan' : 'Tambah Kategori' ?></button>
-                <?php if ($editing): ?>
-                    <a href="<?= e(url_path('/admin/categories.php')) ?>" class="wp-btn">Batal</a>
-                <?php endif; ?>
-            </form>
-        </div>
+            <?php endif; ?>
+            <button type="submit" class="wp-btn wp-btn-primary"><?= $editing ? 'Simpan Perubahan' : 'Tambah Kategori' ?></button>
+            <?php if ($editing): ?>
+                <a href="<?= e(url_path('/admin/categories.php')) ?>" class="wp-btn">Batal</a>
+            <?php endif; ?>
+        </form>
     </div>
 
-    <div class="wp-card">
-        <div class="wp-card-header">Daftar Kategori</div>
-        <div class="wp-card-body" style="padding: 0;">
-            <table class="wp-table">
-                <thead>
-                    <tr>
-                        <th>Nama</th>
-                        <th>Slug</th>
-                        <th>Jumlah Artikel</th>
-                        <th style="width: 140px;">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($categories)): ?>
-                        <tr><td colspan="4">Belum ada kategori.</td></tr>
-                    <?php else: ?>
-                        <?php foreach ($categories as $cat): ?>
-                            <tr>
-                                <td><strong><?= e($cat['name']) ?></strong></td>
-                                <td><code><?= e($cat['slug']) ?></code></td>
-                                <td><?= (int) $cat['article_count'] ?></td>
-                                <td>
-                                    <div style="display: flex; gap: 6px;">
-                                        <a href="<?= e(url_path('/admin/categories.php?edit=' . (int) $cat['id'])) ?>" class="wp-btn wp-btn-sm">Edit</a>
+    <div class="wp-table-wrap">
+        <table class="wp-table">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Slug</th>
+                    <th style="width: 80px;">Artikel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($categories)): ?>
+                    <tr><td colspan="3">Belum ada kategori.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($categories as $cat): ?>
+                        <?php $editUrl = url_path('/admin/categories.php?edit=' . (int) $cat['id']); ?>
+                        <tr>
+                            <td>
+                                <a href="<?= e($editUrl) ?>" class="row-title"><?= e($cat['name']) ?></a>
+                                <ul class="row-actions">
+                                    <li><a href="<?= e($editUrl) ?>">Edit</a></li>
+                                    <li>
                                         <form method="POST" action="<?= e(url_path('/admin/categories.php')) ?>" onsubmit="return confirm('Hapus kategori ini? Artikel di dalamnya tidak ikut terhapus.');">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
-                                            <button type="submit" class="wp-btn wp-btn-danger wp-btn-sm">Hapus</button>
+                                            <button type="submit" class="wp-btn-danger">Hapus</button>
                                         </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+                                    </li>
+                                    <li><a href="<?= e(url_path('/artikel') . '?kategori=' . rawurlencode((string) $cat['slug'])) ?>" target="_blank" rel="noopener">Lihat</a></li>
+                                </ul>
+                            </td>
+                            <td><?= e($cat['slug']) ?></td>
+                            <td><?= (int) $cat['article_count'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
 </div>
 

@@ -11,10 +11,9 @@ $categoryCount = (int) db()->query("SELECT COUNT(*) FROM categories")->fetchColu
 $unreadCount = (int) db()->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0")->fetchColumn();
 
 $recentArticles = db()->query("
-    SELECT a.id, a.title, a.status, a.created_at, c.name AS category_name
-    FROM articles a
-    LEFT JOIN categories c ON c.id = a.category_id
-    ORDER BY a.created_at DESC
+    SELECT id, title, status, created_at
+    FROM articles
+    ORDER BY created_at DESC
     LIMIT 5
 ")->fetchAll();
 
@@ -25,107 +24,68 @@ $recentMessages = db()->query("
 ")->fetchAll();
 
 admin_header('Dashboard', 'dashboard');
+admin_page_head('Dashboard', ['Tambah Artikel' => url_path('/admin/article-form.php')]);
 ?>
 
-<div class="wp-page-head">
-    <h1>Dashboard</h1>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a href="<?= e(url_path('/admin/article-form.php')) ?>" class="wp-btn wp-btn-primary">+ Tulis Artikel Baru</a>
-        <a href="<?= e(url_path('/admin/settings.php')) ?>" class="wp-btn">Pengaturan & Script</a>
-    </div>
-</div>
+<div class="wp-dashboard">
+    <section class="wp-card is-collapsible">
+        <div class="wp-card-header"><h2>Sekilas</h2></div>
+        <div class="wp-card-body">
+            <ul class="wp-glance">
+                <li><a href="<?= e(url_path('/admin/articles.php?status=published')) ?>"><?= admin_icon('articles') ?> <?= $publishedCount ?> Artikel tayang</a></li>
+                <li><a href="<?= e(url_path('/admin/articles.php?status=draft')) ?>"><?= admin_icon('articles') ?> <?= $draftCount ?> Artikel draft</a></li>
+                <li><a href="<?= e(url_path('/admin/categories.php')) ?>"><?= admin_icon('category') ?> <?= $categoryCount ?> Kategori</a></li>
+                <li><a href="<?= e(url_path('/admin/inbox.php?filter=unread')) ?>"><?= admin_icon('inbox') ?> <?= $unreadCount ?> Pesan belum dibaca</a></li>
+            </ul>
+        </div>
+    </section>
 
-<div class="wp-stats">
-    <div class="wp-stat">
-        <div class="wp-stat-label">Artikel Published</div>
-        <div class="wp-stat-val"><?= $publishedCount ?></div>
-    </div>
-    <div class="wp-stat">
-        <div class="wp-stat-label">Artikel Draft</div>
-        <div class="wp-stat-val"><?= $draftCount ?></div>
-    </div>
-    <div class="wp-stat">
-        <div class="wp-stat-label">Total Kategori</div>
-        <div class="wp-stat-val"><?= $categoryCount ?></div>
-    </div>
-    <div class="wp-stat">
-        <div class="wp-stat-label">Pesan Belum Dibaca</div>
-        <div class="wp-stat-val" style="color: <?= $unreadCount > 0 ? 'var(--wp-accent)' : 'inherit' ?>;"><?= $unreadCount ?></div>
-    </div>
-</div>
-
-<div class="wp-card">
-    <div class="wp-card-header">
-        <span>Artikel Terbaru</span>
-        <a href="<?= e(url_path('/admin/articles.php')) ?>" style="font-size: 12.5px; font-weight: 500;">Lihat Semua →</a>
-    </div>
-    <div class="wp-card-body" style="padding: 0;">
-        <table class="wp-table">
-            <thead>
-                <tr>
-                    <th>Judul</th>
-                    <th>Kategori</th>
-                    <th>Status</th>
-                    <th>Tanggal</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="wp-card is-collapsible">
+        <div class="wp-card-header"><h2>Aktivitas</h2></div>
+        <div class="wp-card-body wp-activity">
+            <div class="wp-activity-section">
+                <h3>Artikel Terbaru</h3>
                 <?php if (empty($recentArticles)): ?>
-                    <tr><td colspan="4">Belum ada artikel.</td></tr>
+                    <p>Belum ada artikel.</p>
                 <?php else: ?>
-                    <?php foreach ($recentArticles as $a): ?>
-                        <tr>
-                            <td><a href="<?= e(url_path('/admin/article-form.php?id=' . (int) $a['id'])) ?>"><strong><?= e($a['title']) ?></strong></a></td>
-                            <td><?= e($a['category_name'] ?: '-') ?></td>
-                            <td>
-                                <span class="wp-badge <?= $a['status'] === 'published' ? 'wp-badge-published' : 'wp-badge-draft' ?>">
-                                    <?= $a['status'] === 'published' ? 'Published' : 'Draft' ?>
-                                </span>
-                            </td>
-                            <td><?= e(format_date_id($a['created_at'])) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
+                    <ul>
+                        <?php foreach ($recentArticles as $a): ?>
+                            <li>
+                                <span class="wp-activity-date"><?= e(format_date_id($a['created_at'])) ?></span>
+                                <div>
+                                    <a href="<?= e(url_path('/admin/article-form.php?id=' . (int) $a['id'])) ?>"><?= e($a['title']) ?></a>
+                                    <?php if ($a['status'] === 'draft'): ?><span class="wp-badge wp-badge-draft">Draft</span><?php endif; ?>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<div class="wp-card">
-    <div class="wp-card-header">
-        <span>Pesan Masuk Terbaru</span>
-        <a href="<?= e(url_path('/admin/inbox.php')) ?>" style="font-size: 12.5px; font-weight: 500;">Buka Inbox →</a>
-    </div>
-    <div class="wp-card-body" style="padding: 0;">
-        <table class="wp-table">
-            <thead>
-                <tr>
-                    <th>Pengirim</th>
-                    <th>Kontak</th>
-                    <th>Pesan</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
+            </div>
+            <div class="wp-activity-section">
+                <h3>Pesan Terbaru</h3>
                 <?php if (empty($recentMessages)): ?>
-                    <tr><td colspan="4">Belum ada pesan masuk.</td></tr>
+                    <p>Belum ada pesan masuk.</p>
                 <?php else: ?>
-                    <?php foreach ($recentMessages as $m): ?>
-                        <tr class="<?= (int) $m['is_read'] === 0 ? 'is-unread' : '' ?>">
-                            <td><strong><?= e($m['name']) ?></strong></td>
-                            <td><?= e($m['contact']) ?></td>
-                            <td><?= e(mb_substr((string) $m['message'], 0, 80)) ?><?= mb_strlen((string) $m['message']) > 80 ? '...' : '' ?></td>
-                            <td>
-                                <span class="wp-badge <?= (int) $m['is_read'] === 0 ? 'wp-badge-unread' : 'wp-badge-read' ?>">
-                                    <?= (int) $m['is_read'] === 0 ? 'Belum Dibaca' : 'Dibaca' ?>
-                                </span>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
+                    <ul>
+                        <?php foreach ($recentMessages as $m): ?>
+                            <li>
+                                <span class="wp-activity-date"><?= e(format_date_id($m['created_at'])) ?></span>
+                                <div>
+                                    <?php if ((int) $m['is_read'] === 0): ?>
+                                        <strong><?= e($m['name']) ?></strong> <span class="wp-badge wp-badge-unread">Belum dibaca</span>
+                                    <?php else: ?>
+                                        <?= e($m['name']) ?>
+                                    <?php endif; ?>
+                                    <div class="wp-help"><?= e(mb_strimwidth((string) $m['message'], 0, 90, '...', 'UTF-8')) ?></div>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+                <a href="<?= e(url_path('/admin/inbox.php')) ?>">Buka semua pesan</a>
+            </div>
+        </div>
+    </section>
 </div>
 
 <?php admin_footer(); ?>

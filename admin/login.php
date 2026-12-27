@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/core/bootstrap.php';
+require_once __DIR__ . '/layout.php';
 
 if (is_logged_in()) {
     header('Location: ' . url_path('/admin/index.php'));
@@ -24,6 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $siteName = get_setting('site_name', 'Company Profile');
+$siteLogo = get_setting('site_logo');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -31,38 +33,36 @@ $siteName = get_setting('site_name', 'Company Profile');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin — <?= e($siteName) ?></title>
-    <link rel="stylesheet" href="<?= e(url_path('/admin/admin.css')) ?>">
+    <link rel="icon" href="<?= e(admin_favicon_url()) ?>">
+    <link rel="stylesheet" href="<?= e(admin_asset('admin.css')) ?>">
 </head>
-<body class="wp-login-body">
-    <div class="wp-login-box">
-        <h1 class="wp-login-title"><?= e($siteName) ?></h1>
+<body>
+<main class="wp-login-box">
+    <?php if ($siteLogo !== ''): ?>
+        <img src="<?= e(url_path('/' . ltrim($siteLogo, '/'))) ?>" alt="" class="wp-login-logo">
+    <?php endif; ?>
+    <h1 class="wp-login-title"><?= e($siteName) ?></h1>
 
-        <?php if ($error !== ''): ?>
-            <div class="wp-notice wp-notice-error"><?= e($error) ?></div>
-        <?php endif; ?>
+    <?php if ($error !== ''): ?>
+        <div class="wp-notice wp-notice-error" role="alert"><p><?= e($error) ?></p></div>
+    <?php endif; ?>
 
-        <div class="wp-card">
-            <div class="wp-card-body">
-                <form method="POST" action="<?= e(url_path('/admin/login.php')) ?>">
-                    <?= csrf_field() ?>
-                    <div class="wp-field">
-                        <label for="username">Username</label>
-                        <input type="text" id="username" name="username" class="wp-input" required autofocus value="<?= e(input_string($_POST, 'username')) ?>">
-                    </div>
-                    <div class="wp-field">
-                        <label for="password">Password</label>
-                        <input type="password" id="password" name="password" class="wp-input" required>
-                    </div>
-                    <button type="submit" class="wp-btn wp-btn-primary" style="width: 100%; padding: 9px;">
-                        Masuk ke Admin Panel
-                    </button>
-                </form>
-            </div>
+    <form method="POST" action="<?= e(url_path('/admin/login.php')) ?>" class="wp-login-form">
+        <?= csrf_field() ?>
+        <div class="wp-field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" class="wp-input" required autofocus autocomplete="username" autocapitalize="none" value="<?= e(input_string($_POST, 'username')) ?>">
         </div>
+        <div class="wp-field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="wp-input" required autocomplete="current-password">
+        </div>
+        <div class="wp-login-submit">
+            <button type="submit" class="wp-btn wp-btn-primary">Login</button>
+        </div>
+    </form>
 
-        <p style="text-align: center; font-size: 13px;">
-            <a href="<?= e(url_path('/')) ?>">← Kembali ke Website</a>
-        </p>
-    </div>
+    <p class="wp-login-back"><a href="<?= e(url_path('/')) ?>">← Kembali ke <?= e($siteName) ?></a></p>
+</main>
 </body>
 </html>
