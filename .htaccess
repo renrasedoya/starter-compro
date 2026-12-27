@@ -11,6 +11,11 @@ Options -Indexes
     </IfModule>
 </FilesMatch>
 
+# Isi folder .git tetap terblokir walau mod_rewrite tidak aktif (juga jika web dipasang di subfolder)
+<IfModule mod_alias.c>
+    RedirectMatch 404 /\.git
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
