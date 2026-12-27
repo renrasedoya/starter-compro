@@ -102,7 +102,7 @@ Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, s
 
 - [ ] Password `admin123` sudah diganti **di website yang online**, bukan hanya di laptop.
 - [ ] Nama, WhatsApp, email, dan alamat contoh sudah diganti di **Pengaturan**.
-- [ ] Angka contoh di beranda (`100+` klien, `98%` kepuasan, `24/7`) sudah diganti dengan data asli atau dihapus.
+- [ ] Tulisan yang diawali **"Contoh"** dan nama layanan contoh di beranda sudah diganti dengan isi bisnis Anda.
 - [ ] Artikel contoh sudah diganti atau dihapus.
 - [ ] Testimoni, jika ada, berasal dari klien asli.
 - [ ] Tombol WhatsApp dan form kontak sudah dicoba dari HP.

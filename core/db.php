@@ -118,9 +118,9 @@ function init_database(PDO $pdo): void
 
     // Seed settings default jika belum ada
     $defaultSettings = [
-        'site_name'        => 'PT Nusantara Digital Solusi',
-        'site_tagline'     => 'Partner Teknologi & Pertumbuhan Bisnis Terpercaya di Indonesia',
-        'meta_description' => 'Solusi digital, konsultasi strategi, dan pendampingan operasional untuk membantu bisnis Anda tumbuh lebih cepat dan terukur.',
+        'site_name'        => 'PT Nusantara Digital',
+        'site_tagline'     => 'Contoh Tagline: Tulis Kalimat Utama Bisnis Anda di Sini',
+        'meta_description' => 'Contoh deskripsi singkat. Ganti lewat Admin Panel dengan penjelasan tentang bisnis Anda, layanan utama, dan siapa yang Anda bantu.',
         'whatsapp_number'  => '6281234567890',
         'contact_email'    => 'halo@nusantaradigital.co.id',
         'contact_address'  => 'Jl. Jenderal Sudirman Kav. 28, Jakarta Selatan',

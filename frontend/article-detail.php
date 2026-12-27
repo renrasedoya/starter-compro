@@ -36,16 +36,16 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Kami';
                 <?= render_article_content((string) $article['content']) ?>
             </div>
 
-            <div class="cta-banner" style="margin-top: 42px; padding: 28px 32px;">
+            <div class="cta-banner">
                 <div>
-                    <h2 style="font-size: 1.3rem;">Ingin Diskusi Lebih Lanjut tentang Topik Ini?</h2>
-                    <p style="font-size: 0.94rem;">Tim <?= e($siteName) ?> siap membantu menjawab pertanyaan bisnis Anda.</p>
+                    <h2>Ingin Diskusi Lebih Lanjut tentang Topik Ini?</h2>
+                    <p>Tim <?= e($siteName) ?> siap membantu menjawab pertanyaan bisnis Anda.</p>
                 </div>
                 <a
                     href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya baru membaca artikel "' . $article['title'] . '" dan ingin bertanya.')) ?>"
                     target="_blank"
                     rel="noopener"
-                    class="btn btn-wa"
+                    class="btn btn-primary"
                     data-cta="whatsapp"
                     data-cta-label="Article Detail WhatsApp"
                     data-cta-location="article_detail"
@@ -56,8 +56,8 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Kami';
         </article>
 
         <?php if (!empty($relatedArticles)): ?>
-            <div style="margin-top: 64px;">
-                <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 24px;">Artikel Lainnya</h2>
+            <div class="related">
+                <h2 class="section-title">Artikel Lainnya</h2>
                 <div class="grid-3">
                     <?php foreach ($relatedArticles as $rel): ?>
                         <article class="card article-card">

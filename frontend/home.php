@@ -10,60 +10,30 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 
 <!-- HERO SECTION -->
 <section class="hero">
-    <div class="container hero-grid">
-        <div>
-            <span class="eyebrow" style="color: #fbbf24;">Solusi Profesional untuk Bisnis Anda</span>
-            <h1><?= e($settings['site_tagline'] ?? 'Partner Terpercaya untuk Pertumbuhan Bisnis Anda') ?></h1>
-            <p><?= e($settings['meta_description'] ?? '') ?></p>
-            <div class="hero-actions">
-                <a
-                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya ingin konsultasi gratis.')) ?>"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn btn-wa"
-                    data-cta="whatsapp"
-                    data-cta-label="Konsultasi Gratis via WhatsApp"
-                    data-cta-location="hero"
-                >
-                    Konsultasi via WhatsApp
-                </a>
-                <a
-                    href="#kontak"
-                    class="btn btn-outline"
-                    style="color: #fff; border-color: rgba(255,255,255,0.4);"
-                    data-cta="scroll_contact"
-                    data-cta-label="Isi Form Kontak"
-                    data-cta-location="hero"
-                >
-                    Kirim Pesan
-                </a>
-            </div>
-        </div>
-
-        <div class="hero-card">
-            <div class="hero-stat-list">
-                <div class="hero-stat">
-                    <div class="hero-stat-num">100+</div>
-                    <div>
-                        <strong>Klien Bisnis Terbantu</strong>
-                        <span>Dari UMKM bertumbuh hingga perusahaan nasional di berbagai kota.</span>
-                    </div>
-                </div>
-                <div class="hero-stat">
-                    <div class="hero-stat-num">98%</div>
-                    <div>
-                        <strong>Tingkat Kepuasan Klien</strong>
-                        <span>Pendampingan responsif dengan target kerja yang jelas dan terukur.</span>
-                    </div>
-                </div>
-                <div class="hero-stat">
-                    <div class="hero-stat-num">24/7</div>
-                    <div>
-                        <strong>Komunikasi Transparan</strong>
-                        <span>Laporan perkembangan rutin dan mudah dihubungi lewat WhatsApp.</span>
-                    </div>
-                </div>
-            </div>
+    <div class="container">
+        <h1><?= e($settings['site_tagline'] ?? 'Partner Terpercaya untuk Pertumbuhan Bisnis Anda') ?></h1>
+        <p><?= e($settings['meta_description'] ?? '') ?></p>
+        <div class="hero-actions">
+            <a
+                href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya ingin konsultasi gratis.')) ?>"
+                target="_blank"
+                rel="noopener"
+                class="btn btn-primary"
+                data-cta="whatsapp"
+                data-cta-label="Konsultasi Gratis via WhatsApp"
+                data-cta-location="hero"
+            >
+                Konsultasi via WhatsApp
+            </a>
+            <a
+                href="#kontak"
+                class="btn btn-outline"
+                data-cta="scroll_contact"
+                data-cta-label="Isi Form Kontak"
+                data-cta-location="hero"
+            >
+                Kirim Pesan
+            </a>
         </div>
     </div>
 </section>
@@ -72,28 +42,24 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 <section class="section section-alt" id="tentang">
     <div class="container">
         <div class="section-head">
-            <span class="eyebrow">Tentang Kami</span>
-            <h2 class="section-title">Mengenal <?= e($siteName) ?></h2>
+            <h2 class="section-title">Tentang <?= e($siteName) ?></h2>
             <p class="section-desc">
-                Kami hadir membantu pemilik bisnis membangun fondasi operasional dan pemasaran yang rapi, efisien, dan siap berkembang di era digital.
+                Contoh teks. Ceritakan singkat siapa Anda, sejak kapan berdiri, dan siapa yang Anda bantu.
             </p>
         </div>
 
         <div class="grid-3">
             <div class="card">
-                <div class="card-icon">01</div>
-                <h3>Berpengalaman & Praktis</h3>
-                <p>Pendekatan kami berfokus pada solusi yang langsung bisa diterapkan oleh tim Anda tanpa proses yang berbelit.</p>
+                <h3>Keunggulan Pertama</h3>
+                <p>Contoh teks. Tulis alasan utama pelanggan memilih Anda.</p>
             </div>
             <div class="card">
-                <div class="card-icon">02</div>
-                <h3>Berbasis Data</h3>
-                <p>Setiap rekomendasi dan implementasi diukur dengan indikator yang jelas agar investasi bisnis Anda tepat sasaran.</p>
+                <h3>Keunggulan Kedua</h3>
+                <p>Contoh teks. Tulis hal yang membedakan Anda dari yang lain.</p>
             </div>
             <div class="card">
-                <div class="card-icon">03</div>
-                <h3>Dukungan Jangka Panjang</h3>
-                <p>Kami mendampingi mulai dari perencanaan, eksekusi, hingga evaluasi berkala sesuai pertumbuhan usaha Anda.</p>
+                <h3>Keunggulan Ketiga</h3>
+                <p>Contoh teks. Tulis jaminan atau dukungan yang Anda berikan.</p>
             </div>
         </div>
     </div>
@@ -103,18 +69,16 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 <section class="section" id="layanan">
     <div class="container">
         <div class="section-head">
-            <span class="eyebrow">Layanan Utama</span>
-            <h2 class="section-title">Solusi yang Kami Tawarkan</h2>
-            <p class="section-desc">Pilih layanan sesuai tahap dan kebutuhan bisnis Anda saat ini. Semua paket dapat disesuaikan.</p>
+            <h2 class="section-title">Layanan Kami</h2>
+            <p class="section-desc">Contoh teks. Ganti ketiga layanan di bawah ini dengan layanan bisnis Anda.</p>
         </div>
 
         <div class="grid-3">
             <div class="card">
-                <div class="card-icon">A</div>
-                <h3>Konsultasi Strategi Bisnis</h3>
-                <p>Pemetaan target pasar, penyusunan penawaran produk, dan rencana aksi 90 hari agar pertumbuhan lebih terarah.</p>
+                <h3>Konsultasi Bisnis</h3>
+                <p>Contoh layanan. Jelaskan masalah yang diselesaikan dan hasil yang didapat pelanggan.</p>
                 <a
-                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Konsultasi Strategi Bisnis.')) ?>"
+                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Konsultasi Bisnis.')) ?>"
                     target="_blank"
                     rel="noopener"
                     class="card-link"
@@ -126,11 +90,10 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
                 </a>
             </div>
             <div class="card">
-                <div class="card-icon">B</div>
-                <h3>Implementasi Sistem & Digitalisasi</h3>
-                <p>Membangun website profesional, sistem pencatatan prospek, serta otomatisasi alur kerja harian perusahaan.</p>
+                <h3>Digitalisasi Bisnis</h3>
+                <p>Contoh layanan. Jelaskan apa saja yang dikerjakan dan berapa lama prosesnya.</p>
                 <a
-                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Implementasi Sistem & Digitalisasi.')) ?>"
+                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Digitalisasi Bisnis.')) ?>"
                     target="_blank"
                     rel="noopener"
                     class="card-link"
@@ -142,11 +105,10 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
                 </a>
             </div>
             <div class="card">
-                <div class="card-icon">C</div>
-                <h3>Pendampingan & Pelatihan Tim</h3>
-                <p>Workshop internal dan mentoring rutin agar tim Anda mandiri mengelola operasional dan pemasaran digital.</p>
+                <h3>Pelatihan Tim</h3>
+                <p>Contoh layanan. Jelaskan untuk siapa layanan ini dan apa yang mereka pelajari.</p>
                 <a
-                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Pendampingan & Pelatihan Tim.')) ?>"
+                    href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya tertarik dengan layanan Pelatihan Tim.')) ?>"
                     target="_blank"
                     rel="noopener"
                     class="card-link"
@@ -164,17 +126,16 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 <!-- ARTIKEL TERBARU (DINAMIS DARI SQLITE) -->
 <section class="section section-alt" id="artikel">
     <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 36px;">
-            <div class="section-head" style="margin-bottom: 0;">
-                <span class="eyebrow">Artikel & Insight</span>
-                <h2 class="section-title">Bacaan Terbaru untuk Pemilik Bisnis</h2>
-                <p class="section-desc">Tips praktis dan studi kasus yang dikelola langsung dari Admin Panel.</p>
+        <div class="section-bar">
+            <div class="section-head">
+                <h2 class="section-title">Artikel Terbaru</h2>
+                <p class="section-desc">Bagian ini otomatis menampilkan artikel dari Admin Panel.</p>
             </div>
             <a href="<?= e(url_path('/artikel')) ?>" class="btn btn-outline btn-sm">Lihat Semua Artikel →</a>
         </div>
 
         <?php if (empty($latestArticles)): ?>
-            <div class="card"><p style="margin:0;">Belum ada artikel yang dipublikasikan.</p></div>
+            <div class="card"><p>Belum ada artikel yang dipublikasikan.</p></div>
         <?php else: ?>
             <div class="grid-3">
                 <?php foreach ($latestArticles as $art): ?>
@@ -211,14 +172,14 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
     <div class="container">
         <div class="cta-banner">
             <div>
-                <h2>Siap Diskusi tentang Kebutuhan Bisnis Anda?</h2>
-                <p>Hubungi tim kami sekarang untuk sesi konsultasi awal tanpa biaya. Kami bantu petakan langkah terbaiknya.</p>
+                <h2>Ada yang Ingin Ditanyakan?</h2>
+                <p>Contoh teks. Tulis ajakan singkat agar pengunjung menghubungi Anda lewat WhatsApp.</p>
             </div>
             <a
                 href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya ingin jadwalkan konsultasi awal.')) ?>"
                 target="_blank"
                 rel="noopener"
-                class="btn btn-wa"
+                class="btn btn-primary"
                 data-cta="whatsapp"
                 data-cta-label="CTA Banner WhatsApp"
                 data-cta-location="home_banner"
@@ -234,21 +195,20 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
     <div class="container">
         <div class="grid-2">
             <div>
-                <span class="eyebrow">Hubungi Kami</span>
-                <h2 class="section-title">Mari Terhubung dengan Tim Kami</h2>
-                <p class="section-desc" style="margin-bottom: 24px;">
-                    Punya pertanyaan tentang layanan, penawaran kerja sama, atau permintaan presentasi? Kirim pesan melalui formulir di samping atau hubungi kami langsung.
+                <h2 class="section-title">Hubungi Kami</h2>
+                <p class="section-desc">
+                    Kirim pesan lewat formulir di halaman ini atau hubungi kami langsung.
                 </p>
-                <div class="card" style="gap: 12px;">
-                    <div><strong>Alamat Kantor:</strong><br><span style="color: var(--muted);"><?= e($settings['contact_address'] ?? '-') ?></span></div>
-                    <div><strong>Email:</strong><br><a href="mailto:<?= e($settings['contact_email'] ?? '') ?>" style="color: var(--primary); font-weight: 600;"><?= e($settings['contact_email'] ?? '-') ?></a></div>
+                <div class="card contact-list">
+                    <div><strong>Alamat Kantor:</strong><br><span><?= e($settings['contact_address'] ?? '-') ?></span></div>
+                    <div><strong>Email:</strong><br><a href="mailto:<?= e($settings['contact_email'] ?? '') ?>" class="link"><?= e($settings['contact_email'] ?? '-') ?></a></div>
                     <div>
                         <strong>WhatsApp:</strong><br>
                         <a
                             href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya ingin bertanya.')) ?>"
                             target="_blank"
                             rel="noopener"
-                            style="color: var(--wa-green); font-weight: 600;"
+                            class="link"
                             data-cta="whatsapp"
                             data-cta-label="Kontak Section WhatsApp"
                             data-cta-location="home_contact"

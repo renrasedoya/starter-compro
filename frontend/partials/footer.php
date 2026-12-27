@@ -10,7 +10,7 @@ $siteName = $settings['site_name'] ?? 'Company Profile';
             <div>
                 <h4><?= e($siteName) ?></h4>
                 <p><?= e($settings['site_tagline'] ?? '') ?></p>
-                <p style="margin-top: 12px;"><?= e($settings['contact_address'] ?? '') ?></p>
+                <p><?= e($settings['contact_address'] ?? '') ?></p>
             </div>
             <div>
                 <h4>Navigasi</h4>
