@@ -26,20 +26,63 @@ function require_admin(): void
     }
 }
 
-function attempt_login(string $username, string $password): bool
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+
+function attempt_login(string $username, string $password): array
 {
+    // shortcut: di belakang proxy/CDN semua pengunjung bisa terbaca satu IP, pakai mod_remoteip di server bila itu terjadi
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $now = time();
+    $windowStart = $now - LOGIN_WINDOW_SECONDS;
+
+    db()->prepare('DELETE FROM login_attempts WHERE attempted_at <= ?')->execute([$windowStart]);
+
+    // Percobaan dicatat sebelum password dicek, dalam satu query, agar request paralel tidak lolos dari batas
+    $record = db()->prepare('
+        INSERT INTO login_attempts (ip, attempted_at)
+        SELECT :ip, :now WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = :ip2) < ' . LOGIN_MAX_ATTEMPTS
+    );
+    $record->execute([':ip' => $ip, ':now' => $now, ':ip2' => $ip]);
+
+    if ($record->rowCount() === 0) {
+        $oldest = db()->prepare('SELECT MIN(attempted_at) FROM login_attempts WHERE ip = ?');
+        $oldest->execute([$ip]);
+        $minutes = max(1, (int) ceil(((int) $oldest->fetchColumn() - $windowStart) / 60));
+        return ['ok' => false, 'error' => 'Terlalu banyak percobaan login yang gagal. Demi keamanan, silakan coba lagi sekitar ' . $minutes . ' menit lagi.'];
+    }
+
     $stmt = db()->prepare('SELECT id, username, password_hash FROM users WHERE username = ? LIMIT 1');
     $stmt->execute([trim($username)]);
     $user = $stmt->fetch();
 
     if (!$user || !password_verify($password, (string) $user['password_hash'])) {
-        return false;
+        return ['ok' => false, 'error' => 'Username atau password salah.'];
     }
+
+    db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([$ip]);
 
     session_regenerate_id(true);
     $_SESSION['admin_user_id'] = (int) $user['id'];
     $_SESSION['admin_username'] = (string) $user['username'];
-    return true;
+    return ['ok' => true];
+}
+
+function admin_uses_default_password(): bool
+{
+    $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$_SESSION['admin_user_id'] ?? 0]);
+    $hash = (string) $stmt->fetchColumn();
+
+    // password_verify sengaja lambat, jadi hasilnya disimpan di sesi sampai password berubah
+    $key = sha1($hash);
+    if (($_SESSION['default_password_check']['key'] ?? '') !== $key) {
+        $_SESSION['default_password_check'] = [
+            'key'        => $key,
+            'is_default' => password_verify(DEFAULT_ADMIN_PASSWORD, $hash),
+        ];
+    }
+    return $_SESSION['default_password_check']['is_default'];
 }
 
 function logout_admin(): void
@@ -62,8 +105,11 @@ function logout_admin(): void
 
 function change_admin_password(int $userId, string $currentPassword, string $newPassword): array
 {
-    if (mb_strlen($newPassword) < 6) {
-        return ['ok' => false, 'error' => 'Password baru minimal 6 karakter.'];
+    if (mb_strlen($newPassword) < 8) {
+        return ['ok' => false, 'error' => 'Password baru minimal 8 karakter.'];
+    }
+    if ($newPassword === DEFAULT_ADMIN_PASSWORD) {
+        return ['ok' => false, 'error' => 'Password bawaan "' . DEFAULT_ADMIN_PASSWORD . '" tidak boleh dipakai. Silakan pilih password lain.'];
     }
 
     $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1');

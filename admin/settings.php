@@ -50,9 +50,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             flash_set('admin_settings', 'Pengaturan situs dan script berhasil disimpan.');
         }
     } elseif ($section === 'password') {
-        $current = (string) ($_POST['current_password'] ?? '');
-        $newPass = (string) ($_POST['new_password'] ?? '');
-        $confirm = (string) ($_POST['confirm_password'] ?? '');
+        // Password tidak di-trim: spasi di awal/akhir bisa jadi memang bagian dari password
+        [$current, $newPass, $confirm] = array_map(
+            static fn (string $key): string => is_string($_POST[$key] ?? null) ? $_POST[$key] : '',
+            ['current_password', 'new_password', 'confirm_password']
+        );
 
         if ($newPass !== $confirm) {
             flash_set('admin_settings', 'Konfirmasi password baru tidak cocok.', 'error');
@@ -170,7 +172,7 @@ admin_header('Pengaturan', 'settings');
 <form method="POST" action="<?= e(url_path('/admin/settings.php')) ?>">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="password">
-    <div class="wp-card">
+    <div class="wp-card" id="ganti-password">
         <div class="wp-card-header">3. Ganti Password Admin</div>
         <div class="wp-card-body" style="max-width: 440px;">
             <div class="wp-field">
@@ -178,12 +180,12 @@ admin_header('Pengaturan', 'settings');
                 <input type="password" id="current_password" name="current_password" class="wp-input" required>
             </div>
             <div class="wp-field">
-                <label for="new_password">Password Baru (minimal 6 karakter)</label>
-                <input type="password" id="new_password" name="new_password" class="wp-input" required minlength="6">
+                <label for="new_password">Password Baru (minimal 8 karakter)</label>
+                <input type="password" id="new_password" name="new_password" class="wp-input" required minlength="8">
             </div>
             <div class="wp-field">
                 <label for="confirm_password">Ulangi Password Baru</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="wp-input" required minlength="6">
+                <input type="password" id="confirm_password" name="confirm_password" class="wp-input" required minlength="8">
             </div>
             <button type="submit" class="wp-btn">Ganti Password</button>
         </div>
