@@ -7,7 +7,7 @@ $currentPath = $requestPath;
 $siteName = $settings['site_name'] ?? 'Company Profile';
 $siteLogo = trim((string) ($settings['site_logo'] ?? ''));
 $siteFavicon = trim((string) ($settings['site_favicon'] ?? ''));
-$initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?: $siteName, 0, 2));
+$initials = mb_strtoupper(mb_substr(preg_replace('/^(PT|CV)\.?\s+/i', '', $siteName) ?: $siteName, 0, 2));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -15,10 +15,10 @@ $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php render_head_hooks($seo); ?>
-    <?php if ($siteFavicon !== ''): ?>
-        <link rel="icon" href="<?= e(url_path('/' . ltrim($siteFavicon, '/'))) ?>">
-    <?php endif; ?>
-    <link rel="stylesheet" href="<?= e(url_path('/assets/css/style.css')) ?>">
+    <!-- "data:," mencegah browser mencari /favicon.ico yang tidak ada -->
+    <link rel="icon" href="<?= e($siteFavicon !== '' ? url_path('/' . ltrim($siteFavicon, '/')) : 'data:,') ?>">
+    <!-- ?v= berubah setiap file diedit, agar pengunjung tidak memakai salinan lama -->
+    <link rel="stylesheet" href="<?= e(url_path('/assets/css/style.css') . '?v=' . @filemtime(APP_ROOT . '/assets/css/style.css')) ?>">
 </head>
 <body>
 <?php render_body_hooks(); ?>

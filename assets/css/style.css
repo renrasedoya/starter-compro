@@ -18,7 +18,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; } /* 72px = tinggi header, agar judul bagian tidak tertutup */
 body {
   margin: 0;
   font-family: var(--font);

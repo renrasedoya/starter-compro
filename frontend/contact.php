@@ -17,8 +17,12 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Kami';
                 </p>
 
                 <div class="card contact-list">
-                    <div><strong>Alamat Kantor</strong><br><span><?= e($settings['contact_address'] ?? '-') ?></span></div>
-                    <div><strong>Email Resmi</strong><br><a href="mailto:<?= e($settings['contact_email'] ?? '') ?>" class="link"><?= e($settings['contact_email'] ?? '-') ?></a></div>
+                    <?php if (!empty($settings['contact_address'])): ?>
+                        <div><strong>Alamat Kantor</strong><br><span><?= e($settings['contact_address']) ?></span></div>
+                    <?php endif; ?>
+                    <?php if (!empty($settings['contact_email'])): ?>
+                        <div><strong>Email Resmi</strong><br><a href="mailto:<?= e($settings['contact_email']) ?>" class="link"><?= e($settings['contact_email']) ?></a></div>
+                    <?php endif; ?>
                     <div><strong>Nomor WhatsApp</strong><br><span>+<?= e($settings['whatsapp_number'] ?? '-') ?></span></div>
                 </div>
 

@@ -11,7 +11,7 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
 <!-- HERO SECTION -->
 <section class="hero">
     <div class="container">
-        <h1><?= e($settings['site_tagline'] ?? 'Partner Terpercaya untuk Pertumbuhan Bisnis Anda') ?></h1>
+        <h1><?= e(($settings['site_tagline'] ?? '') ?: $siteName) ?></h1>
         <p><?= e($settings['meta_description'] ?? '') ?></p>
         <div class="hero-actions">
             <a
@@ -129,7 +129,7 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
         <div class="section-bar">
             <div class="section-head">
                 <h2 class="section-title">Artikel Terbaru</h2>
-                <p class="section-desc">Bagian ini otomatis menampilkan artikel dari Admin Panel.</p>
+                <p class="section-desc">Contoh teks. Bagian ini otomatis menampilkan artikel terbaru dari Admin Panel.</p>
             </div>
             <a href="<?= e(url_path('/artikel')) ?>" class="btn btn-outline btn-sm">Lihat Semua Artikel →</a>
         </div>
@@ -157,7 +157,7 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
                             <h3>
                                 <a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>"><?= e($art['title']) ?></a>
                             </h3>
-                            <p><?= e($art['excerpt'] ?: mb_substr(strip_tags((string) $art['content']), 0, 120) . '...') ?></p>
+                            <p><?= e($art['excerpt'] ?: article_snippet((string) $art['content'], 120)) ?></p>
                             <a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>" class="card-link">Baca selengkapnya →</a>
                         </div>
                     </article>
@@ -200,8 +200,12 @@ $siteName = $settings['site_name'] ?? 'Perusahaan Anda';
                     Kirim pesan lewat formulir di halaman ini atau hubungi kami langsung.
                 </p>
                 <div class="card contact-list">
-                    <div><strong>Alamat Kantor:</strong><br><span><?= e($settings['contact_address'] ?? '-') ?></span></div>
-                    <div><strong>Email:</strong><br><a href="mailto:<?= e($settings['contact_email'] ?? '') ?>" class="link"><?= e($settings['contact_email'] ?? '-') ?></a></div>
+                    <?php if (!empty($settings['contact_address'])): ?>
+                        <div><strong>Alamat Kantor:</strong><br><span><?= e($settings['contact_address']) ?></span></div>
+                    <?php endif; ?>
+                    <?php if (!empty($settings['contact_email'])): ?>
+                        <div><strong>Email:</strong><br><a href="mailto:<?= e($settings['contact_email']) ?>" class="link"><?= e($settings['contact_email']) ?></a></div>
+                    <?php endif; ?>
                     <div>
                         <strong>WhatsApp:</strong><br>
                         <a

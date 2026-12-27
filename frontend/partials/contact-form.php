@@ -36,6 +36,8 @@ $redirectTo = $redirectTarget ?? url_path('/kontak');
                 name="name"
                 class="form-control"
                 required
+                minlength="2"
+                maxlength="120"
                 placeholder="Contoh: Budi Santoso"
                 value="<?= e(input_string($_POST, 'name')) ?>"
             >
@@ -49,6 +51,7 @@ $redirectTo = $redirectTarget ?? url_path('/kontak');
                 name="contact"
                 class="form-control"
                 required
+                maxlength="160"
                 placeholder="Contoh: 0812-3456-7890 atau budi@perusahaan.id"
                 value="<?= e(input_string($_POST, 'contact')) ?>"
             >
@@ -62,6 +65,8 @@ $redirectTo = $redirectTarget ?? url_path('/kontak');
                 rows="4"
                 class="form-control"
                 required
+                minlength="5"
+                maxlength="3000"
                 placeholder="Ceritakan singkat kebutuhan bisnis Anda..."
             ><?= e(input_string($_POST, 'message')) ?></textarea>
         </div>

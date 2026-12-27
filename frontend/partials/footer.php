@@ -25,7 +25,9 @@ $siteName = $settings['site_name'] ?? 'Company Profile';
             <div>
                 <h4>Hubungi Kami</h4>
                 <ul>
-                    <li>Email: <a href="mailto:<?= e($settings['contact_email'] ?? '') ?>"><?= e($settings['contact_email'] ?? '') ?></a></li>
+                    <?php if (!empty($settings['contact_email'])): ?>
+                        <li>Email: <a href="mailto:<?= e($settings['contact_email']) ?>"><?= e($settings['contact_email']) ?></a></li>
+                    <?php endif; ?>
                     <li>
                         WhatsApp:
                         <a
@@ -49,7 +51,7 @@ $siteName = $settings['site_name'] ?? 'Company Profile';
     </div>
 </footer>
 
-<script src="<?= e(url_path('/assets/js/main.js')) ?>"></script>
+<script src="<?= e(url_path('/assets/js/main.js') . '?v=' . @filemtime(APP_ROOT . '/assets/js/main.js')) ?>"></script>
 <?php render_footer_hooks(); ?>
 </body>
 </html>

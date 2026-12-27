@@ -53,7 +53,7 @@ require __DIR__ . '/partials/header.php';
                             <h3>
                                 <a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>"><?= e($art['title']) ?></a>
                             </h3>
-                            <p><?= e($art['excerpt'] ?: mb_substr(strip_tags((string) $art['content']), 0, 125) . '...') ?></p>
+                            <p><?= e($art['excerpt'] ?: article_snippet((string) $art['content'], 125)) ?></p>
                             <a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>" class="card-link">Baca selengkapnya →</a>
                         </div>
                     </article>
