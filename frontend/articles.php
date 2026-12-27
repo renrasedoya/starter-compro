@@ -11,9 +11,8 @@ require __DIR__ . '/partials/header.php';
 <section class="section">
     <div class="container">
         <div class="section-head">
-            <span class="eyebrow">Artikel & Insight</span>
-            <h1 class="section-title">Kumpulan Artikel Terbaru</h1>
-            <p class="section-desc">Panduan praktis, wawasan industri, dan berita terbaru dari <?= e($settings['site_name'] ?? '') ?>.</p>
+            <h1 class="section-title">Artikel</h1>
+            <p class="section-desc">Tulisan terbaru dari <?= e($settings['site_name'] ?? '') ?>.</p>
         </div>
 
         <div class="filter-pills">
@@ -31,7 +30,7 @@ require __DIR__ . '/partials/header.php';
         <?php if (empty($articles)): ?>
             <div class="card">
                 <h3>Belum Ada Artikel</h3>
-                <p style="margin-bottom: 0;">Belum ada artikel yang tersedia pada kategori ini. Silakan kembali lagi nanti atau lihat semua artikel.</p>
+                <p>Belum ada artikel yang tersedia pada kategori ini. Silakan kembali lagi nanti atau lihat semua artikel.</p>
             </div>
         <?php else: ?>
             <div class="grid-3">

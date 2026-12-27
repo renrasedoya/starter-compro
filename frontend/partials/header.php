@@ -35,7 +35,11 @@ $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?
         </a>
 
         <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="Buka menu">
-            Menu ☰
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16"/>
+                <path d="M4 12h16"/>
+                <path d="M4 18h16"/>
+            </svg>
         </button>
 
         <nav class="nav-menu" data-nav-menu>
@@ -48,7 +52,7 @@ $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?
                 href="<?= e(whatsapp_url('Halo ' . $siteName . ', saya ingin berkonsultasi.')) ?>"
                 target="_blank"
                 rel="noopener"
-                class="btn btn-wa btn-sm"
+                class="btn btn-primary btn-sm"
                 data-cta="whatsapp"
                 data-cta-label="Chat WhatsApp Navbar"
                 data-cta-location="header"

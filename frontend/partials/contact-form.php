@@ -6,8 +6,8 @@ $flash = flash_get('contact_status');
 $redirectTo = $redirectTarget ?? url_path('/kontak');
 ?>
 <div class="card">
-    <h3 style="margin-bottom: 6px;">Kirim Pesan kepada Kami</h3>
-    <p style="margin-bottom: 20px; flex: 0;">Isi formulir singkat di bawah ini, tim kami akan merespons pada hari kerja.</p>
+    <h3>Kirim Pesan kepada Kami</h3>
+    <p class="form-intro">Isi formulir singkat di bawah ini, tim kami akan merespons pada hari kerja.</p>
 
     <?php if ($flash): ?>
         <div class="alert alert-success"><?= e($flash['message']) ?></div>
@@ -66,7 +66,7 @@ $redirectTo = $redirectTarget ?? url_path('/kontak');
             ><?= e(input_string($_POST, 'message')) ?></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <button type="submit" class="btn btn-primary btn-block">
             Kirim Pesan Sekarang
         </button>
     </form>
