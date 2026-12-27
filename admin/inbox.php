@@ -36,8 +36,8 @@ if ($filter === 'unread') {
     $messages = db()->query('SELECT * FROM contact_messages ORDER BY created_at DESC')->fetchAll();
 }
 
-admin_header('Inbox Kontak', 'inbox');
-admin_page_head('Inbox Kontak', [], flash_get('admin_inbox'));
+admin_header('Pesan', 'inbox');
+admin_page_head('Pesan', [], flash_get('admin_inbox'));
 ?>
 
 <ul class="wp-tabs">

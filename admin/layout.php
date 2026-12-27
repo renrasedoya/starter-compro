@@ -36,15 +36,15 @@ function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
     $unreadCount = (int) db()->query('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0')->fetchColumn();
     $admin = current_admin();
     $menu = [
-        'dashboard' => ['label' => 'Dashboard', 'path' => '/admin/index.php'],
+        'dashboard' => ['label' => 'Dasbor', 'path' => '/admin/index.php'],
+        'inbox'     => ['label' => 'Pesan', 'path' => '/admin/inbox.php', 'count' => $unreadCount],
         'articles'  => ['label' => 'Artikel', 'path' => '/admin/articles.php', 'children' => [
             'articles'     => ['label' => 'Semua Artikel', 'path' => '/admin/articles.php'],
             'article-form' => ['label' => 'Tambah Artikel', 'path' => '/admin/article-form.php'],
             'categories'   => ['label' => 'Kategori', 'path' => '/admin/categories.php'],
         ]],
-        'inbox'     => ['label' => 'Inbox Kontak', 'path' => '/admin/inbox.php', 'count' => $unreadCount],
-        'settings'  => ['label' => 'Pengaturan', 'path' => '/admin/settings.php'],
         'users'     => ['label' => 'Pengguna', 'path' => '/admin/settings.php#ganti-password'],
+        'settings'  => ['label' => 'Pengaturan', 'path' => '/admin/settings.php'],
     ];
     ?>
 <!DOCTYPE html>
