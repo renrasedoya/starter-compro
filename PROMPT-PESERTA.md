@@ -23,7 +23,7 @@ Nama, deskripsi, dan tombol WhatsApp di seluruh website langsung ikut berubah.
 > - **Keunggulan utama:** [Contoh: Roasting segar tiap minggu, kirim seluruh Indonesia, bisa pesan sampel gratis]
 > - **Angka yang benar-benar kami punya:** [Contoh: 50 kafe langganan, berdiri sejak 2018. Kalau belum ada, tulis "belum ada"]
 >
-> Buat bahasanya rapi, profesional, dan meyakinkan. Ganti angka contoh seperti "100+ klien" dan "98%" dengan angka saya, atau hapus kalau belum ada. Nama bisnis, deskripsi, dan nomor WhatsApp sudah saya isi di Admin Panel, jadi tetap ambil dari sana.
+> Buat bahasanya rapi, profesional, dan meyakinkan. Ganti semua tulisan yang diawali "Contoh". Kalau saya mengisi angka, tampilkan di bagian atas halaman, dan jangan mengarang angka lain. Nama bisnis, deskripsi, dan nomor WhatsApp sudah saya isi di Admin Panel, jadi tetap ambil dari sana.
 
 ---
 
