@@ -117,7 +117,7 @@ Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, s
 
 ## Fitur Utama
 - **Halaman publik:** Beranda, daftar artikel (`/artikel`), detail artikel (`/artikel/slug`), dan kontak (`/kontak`).
-- **Admin Panel ala WordPress (`/admin`):** Dashboard, Inbox dari form kontak, Artikel dengan kotak SEO dan preview Google, Kategori, Pengguna untuk ganti password, dan Pengaturan. Nyaman dipakai dari HP.
+- **Admin Panel ala WordPress (`/admin`):** Dashboard, Inbox dari form kontak, Artikel dengan editor Visual/HTML, kotak SEO, dan preview Google, Kategori, Pengguna untuk ganti password, dan Pengaturan. Nyaman dipakai dari HP.
 - **SEO otomatis:** meta title & description, Open Graph dengan Default OG Image, Favicon, canonical, JSON-LD `Organization` & `Article`, `/sitemap.xml`, dan `/robots.txt`.
 - **Siap Google Tag Manager:** event `dataLayer` bawaan, lihat tabel di bawah.
 - **Database SQLite otomatis:** dibuat dan diisi contoh saat website pertama kali dibuka.
