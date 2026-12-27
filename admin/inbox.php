@@ -5,14 +5,20 @@ require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_admin();
 require_once __DIR__ . '/layout.php';
 
+// Batas ini menjaga Inbox tetap bisa dibuka walau kebanjiran pesan spam
+const INBOX_LIMIT = 500;
+
+$filter = input_string($_GET, 'filter') === 'unread' ? 'unread' : 'all';
+$listUrl = url_path('/admin/inbox.php' . ($filter === 'unread' ? '?filter=unread' : ''));
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         flash_set('admin_inbox', 'Token keamanan tidak valid.', 'error');
     } else {
-        $action = (string) ($_POST['action'] ?? '');
-        $id = (int) ($_POST['id'] ?? 0);
+        $action = input_string($_POST, 'action');
+        $id = (int) input_string($_POST, 'id');
         if ($action === 'toggle_read' && $id > 0) {
-            $newState = (int) ($_POST['is_read'] ?? 1) === 1 ? 1 : 0;
+            $newState = input_string($_POST, 'is_read') === '0' ? 0 : 1;
             $stmt = db()->prepare('UPDATE contact_messages SET is_read = ? WHERE id = ?');
             $stmt->execute([$newState, $id]);
             flash_set('admin_inbox', $newState === 1 ? 'Pesan ditandai sudah dibaca.' : 'Pesan ditandai belum dibaca.');
@@ -22,19 +28,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             flash_set('admin_inbox', 'Pesan berhasil dihapus.');
         }
     }
-    header('Location: ' . url_path('/admin/inbox.php'));
+    header('Location: ' . $listUrl);
     exit;
 }
 
-$filter = (string) ($_GET['filter'] ?? 'all');
 $allCount = (int) db()->query('SELECT COUNT(*) FROM contact_messages')->fetchColumn();
 $unreadCount = (int) db()->query('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0')->fetchColumn();
 
-if ($filter === 'unread') {
-    $messages = db()->query('SELECT * FROM contact_messages WHERE is_read = 0 ORDER BY created_at DESC')->fetchAll();
-} else {
-    $messages = db()->query('SELECT * FROM contact_messages ORDER BY created_at DESC')->fetchAll();
-}
+$messages = db()->query(
+    'SELECT * FROM contact_messages ' . ($filter === 'unread' ? 'WHERE is_read = 0 ' : '') . 'ORDER BY created_at DESC, id DESC LIMIT ' . INBOX_LIMIT
+)->fetchAll();
 
 admin_header('Inbox', 'inbox');
 admin_page_head('Inbox', [], flash_get('admin_inbox'));
@@ -44,6 +47,10 @@ admin_page_head('Inbox', [], flash_get('admin_inbox'));
     <li><a href="<?= e(url_path('/admin/inbox.php')) ?>" <?= $filter !== 'unread' ? 'aria-current="page"' : '' ?>>Semua</a> (<?= $allCount ?>)</li>
     <li><a href="<?= e(url_path('/admin/inbox.php?filter=unread')) ?>" <?= $filter === 'unread' ? 'aria-current="page"' : '' ?>>Belum Dibaca</a> (<?= $unreadCount ?>)</li>
 </ul>
+
+<?php if (count($messages) === INBOX_LIMIT): ?>
+    <p>Hanya <?= INBOX_LIMIT ?> pesan terbaru yang ditampilkan. Hapus pesan yang tidak perlu agar pesan lama muncul.</p>
+<?php endif; ?>
 
 <div class="wp-table-wrap">
     <table class="wp-table">
@@ -67,7 +74,7 @@ admin_page_head('Inbox', [], flash_get('admin_inbox'));
                             <div class="wp-help"><?= e($m['contact']) ?></div>
                             <ul class="row-actions">
                                 <li>
-                                    <form method="POST" action="<?= e(url_path('/admin/inbox.php')) ?>">
+                                    <form method="POST" action="<?= e($listUrl) ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="toggle_read">
                                         <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
@@ -76,7 +83,7 @@ admin_page_head('Inbox', [], flash_get('admin_inbox'));
                                     </form>
                                 </li>
                                 <li>
-                                    <form method="POST" action="<?= e(url_path('/admin/inbox.php')) ?>" onsubmit="return confirm('Hapus pesan ini?');">
+                                    <form method="POST" action="<?= e($listUrl) ?>" onsubmit="return confirm('Hapus pesan ini?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">

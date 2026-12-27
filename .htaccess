@@ -1,7 +1,12 @@
 Options -Indexes
 
-# Blokir file rahasia & database, tetap berlaku walau mod_rewrite tidak aktif
-<FilesMatch "(?i)(^\.(env|git)|\.(sqlite3?|db)(-(wal|shm|journal))?$)">
+# index.php didahulukan, agar index.html bawaan hosting tidak tampil menggantikan website
+<IfModule mod_dir.c>
+    DirectoryIndex index.php index.html
+</IfModule>
+
+# Blokir file rahasia, database, catatan error, dan sisa ZIP/backup, tetap berlaku walau mod_rewrite tidak aktif
+<FilesMatch "(?i)(^\.|^(error_log|php\.ini)$|\.(md|log|sql|bak|zip)$|\.(sqlite3?|db)([-.].*)?$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -11,9 +16,9 @@ Options -Indexes
     </IfModule>
 </FilesMatch>
 
-# Isi folder .git tetap terblokir walau mod_rewrite tidak aktif (juga jika web dipasang di subfolder)
+# Isi folder tersembunyi (.git, .vscode) tetap terblokir walau mod_rewrite tidak aktif. ".well-known" dipakai untuk SSL
 <IfModule mod_alias.c>
-    RedirectMatch 404 /\.git
+    RedirectMatch 404 /\.(?!well-known)
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -22,7 +27,7 @@ Options -Indexes
     # Blokir akses langsung ke folder sensitif
     RewriteRule ^storage/ - [F,L]
     RewriteRule ^core/ - [F,L]
-    RewriteRule (^|/)\.git - [F,L,NC]
+    RewriteRule ^frontend/.+\.php$ - [F,L,NC]
 
     # Sitemap & Robots dinamis
     RewriteRule ^sitemap\.xml$ index.php?route=sitemap [L,QSA]

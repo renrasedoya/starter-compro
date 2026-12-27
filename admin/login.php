@@ -12,7 +12,7 @@ if (is_logged_in()) {
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $error = 'Sesi login kedaluwarsa. Silakan muat ulang halaman dan coba lagi.';
+        $error = 'Halaman login terlalu lama terbuka. Silakan isi password dan tekan Login sekali lagi.';
     } else {
         $password = $_POST['password'] ?? '';
         $login = attempt_login(input_string($_POST, 'username'), is_string($password) ? $password : '');
@@ -47,7 +47,8 @@ $siteLogo = get_setting('site_logo');
         <div class="wp-notice wp-notice-error" role="alert"><p><?= e($error) ?></p></div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= e(url_path('/admin/login.php')) ?>" class="wp-login-form">
+    <!-- onsubmit: tombol yang ditekan dua kali hanya mengirim satu kali -->
+    <form method="POST" action="<?= e(url_path('/admin/login.php')) ?>" class="wp-login-form" onsubmit="if (this.dataset.sending) return false; this.dataset.sending = '1'; setTimeout(() => delete this.dataset.sending, 10000)">
         <?= csrf_field() ?>
         <div class="wp-field">
             <label for="username">Username</label>

@@ -5,7 +5,7 @@ require_once __DIR__ . '/core/bootstrap.php';
 
 // Tangani sitemap.xml dan robots.txt
 $specialRoute = $_GET['route'] ?? '';
-$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$requestPath = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 
 // Normalisasi jika website berjalan di subfolder
 $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
@@ -62,7 +62,7 @@ if ($requestPath === '/' || $requestPath === '/index.php') {
 
     $seo = build_page_seo([
         'page_type'   => 'home',
-        'title'       => $settings['site_name'] . ' — ' . $settings['site_tagline'],
+        'title'       => $settings['site_name'] . ($settings['site_tagline'] !== '' ? ' — ' . $settings['site_tagline'] : ''),
         'description' => $settings['meta_description'],
         'path'        => '/',
         'schema_type' => 'organization',
@@ -147,7 +147,7 @@ if (preg_match('#^/artikel/([a-zA-Z0-9\-_]+)$#', $requestPath, $matches)) {
         : $article['title'] . ' — ' . $settings['site_name'];
     $metaDesc = trim((string) ($article['meta_description'] ?? '')) !== ''
         ? $article['meta_description']
-        : ($article['excerpt'] ?: mb_substr(strip_tags((string) $article['content']), 0, 155));
+        : ($article['excerpt'] ?: article_snippet((string) $article['content'], 155));
 
     $seo = build_page_seo([
         'page_type'        => 'article_detail',

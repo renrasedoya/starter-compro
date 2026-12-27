@@ -5,10 +5,16 @@ require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_admin();
 require_once __DIR__ . '/layout.php';
 
+$statusFilter = input_string($_GET, 'status');
+if (!in_array($statusFilter, ['published', 'draft'], true)) {
+    $statusFilter = 'all';
+}
+$listUrl = url_path('/admin/articles.php' . ($statusFilter !== 'all' ? '?status=' . $statusFilter : ''));
+
 // Hapus artikel via POST + CSRF
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'delete') {
     if (verify_csrf($_POST['csrf_token'] ?? null)) {
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = (int) input_string($_POST, 'id');
         if ($id > 0) {
             $imageStmt = db()->prepare('SELECT featured_image FROM articles WHERE id = ?');
             $imageStmt->execute([$id]);
@@ -22,13 +28,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     } else {
         flash_set('admin_articles', 'Token keamanan tidak valid.', 'error');
     }
-    header('Location: ' . url_path('/admin/articles.php'));
+    header('Location: ' . $listUrl);
     exit;
-}
-
-$statusFilter = (string) ($_GET['status'] ?? 'all');
-if (!in_array($statusFilter, ['all', 'published', 'draft'], true)) {
-    $statusFilter = 'all';
 }
 
 $allCount = (int) db()->query('SELECT COUNT(*) FROM articles')->fetchColumn();
@@ -93,7 +94,7 @@ $filters = [
                             <ul class="row-actions">
                                 <li><a href="<?= e($editUrl) ?>">Edit</a></li>
                                 <li>
-                                    <form method="POST" action="<?= e(url_path('/admin/articles.php')) ?>" onsubmit="return confirm('Hapus artikel ini?');">
+                                    <form method="POST" action="<?= e($listUrl) ?>" onsubmit="return confirm('Hapus artikel ini?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $art['id'] ?>">

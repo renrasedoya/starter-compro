@@ -37,7 +37,7 @@ Website ini membutuhkan ekstensi PHP `pdo_sqlite`, `mbstring`, `fileinfo`, dan `
 
 ### Buka Terminal di dalam folder project
 - **Mac:** ketik `cd ` (dengan spasi), seret folder project ke jendela Terminal, lalu tekan Enter.
-- **Windows:** buka folder project di File Explorer, klik kolom alamat di atas, ketik `cmd`, lalu tekan Enter.
+- **Windows:** tetap di Terminal milik Laragon atau XAMPP tadi. Ketik `cd /d ` (dengan spasi), seret folder project ke jendela itu, lalu tekan Enter.
 - **Cursor / VS Code / Antigravity:** buka folder project, lalu pilih menu **Terminal → New Terminal**.
 
 ### Nyalakan website
@@ -80,19 +80,24 @@ Di menu **Select PHP Version**, pilih PHP 8.0 atau lebih baru dan aktifkan ekste
 2. Di cPanel, buka **File Manager**. Klik **Settings** di kanan atas, centang **Show Hidden Files (dotfiles)**, lalu simpan. Langkah ini penting agar file `.htaccess` terlihat dan ikut terpindah.
 3. Masuk ke `public_html`, klik **Upload**, pilih file ZIP tadi, lalu klik **Extract**.
 4. Hasil ekstrak berada di dalam satu folder, misalnya `website-bisnis-saya-main`. Buka folder itu, pilih **semua** isinya termasuk `.htaccess`, lalu **Move** ke `public_html`.
-5. Buka domain Anda. Database dibuat otomatis saat pertama kali dibuka.
+5. Hapus file ZIP dan folder bekas ekstrak yang sudah kosong.
+6. Buka domain Anda. Database dibuat otomatis saat pertama kali dibuka. Jika muncul error, cek lagi versi PHP, karena pilihan itu bisa ikut tertimpa saat `.htaccess` dipindah.
+7. **Langsung** buka `/admin`, login, dan ganti password di menu **Pengguna**. Selama masih `admin123`, siapa pun bisa masuk.
 
-Saat memperbarui website nanti, timpa file lama tetapi **jangan hapus folder `storage/` dan `uploads/`** di hosting. Di situlah database dan gambar Anda tersimpan.
+Saat memperbarui website nanti, **hapus dulu folder `storage/` dan `uploads/` dari hasil ekstrak yang baru**, baru pindahkan sisanya untuk menimpa file lama. Folder `storage/` dan `uploads/` yang sudah ada di hosting jangan disentuh, karena di situlah database dan gambar Anda tersimpan.
 
 ### Cara B: Git Version Control
 Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, sedangkan `public_html` biasanya sudah berisi file bawaan hosting. Karena itu, pakai folder baru untuk subdomain atau domain tambahan.
 
 1. Buka **Git Version Control → Create**.
 2. Masukkan alamat repository GitHub Anda, lalu isi **Repository Path** dengan folder kosong tersebut.
-3. Klik **Create**, lalu buka domain Anda.
+3. Klik **Create**, buka domain Anda, lalu **langsung** ganti password `admin123` di `/admin`.
 4. Setiap ada perubahan, push dari laptop, lalu klik **Manage → Pull or Deploy → Update from Remote**.
 
 ### Catatan
+- **Nyalakan HTTPS:** di cPanel, buka menu **Domains**, lalu aktifkan **Force HTTPS Redirect**.
+- **Satu domain atau subdomain untuk satu bisnis.** Jangan memasang website beberapa klien sebagai subfolder di domain yang sama, karena script di satu website bisa menjangkau Admin Panel website lainnya.
+- **Muncul 403 atau 406 saat menyimpan kode GTM?** Itu biasanya ModSecurity, pengaman dari hosting yang salah menduga. Minta penyedia hosting mengecualikannya, atau matikan sebentar di menu **ModSecurity**, simpan kodenya, lalu nyalakan lagi.
 - **Isi Admin Panel di laptop tidak ikut online**, karena database dan gambar sengaja tidak disimpan di GitHub. Isi ulang di website online. Atau, matikan server lokal dengan Ctrl+C, lalu upload `storage/database.sqlite` dan isi folder `uploads/` lewat File Manager.
 - **Hosting dengan Nginx tidak membaca `.htaccess`**, sehingga URL dan perlindungan file database tidak otomatis bekerja. Pakai hosting Apache atau LiteSpeed (umumnya hosting cPanel), atau minta penyedia hosting menerapkan aturan yang sama.
 
@@ -101,6 +106,7 @@ Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, s
 ## 6. Cek Sebelum Membagikan Link
 
 - [ ] Password `admin123` sudah diganti **di website yang online**, bukan hanya di laptop.
+- [ ] Alamat `domain-anda.com/storage/database.sqlite` **ditolak** (muncul 403 atau 404). Jika malah terunduh, segera hubungi penyedia hosting.
 - [ ] Nama, WhatsApp, email, dan alamat contoh sudah diganti di **Pengaturan**.
 - [ ] Tulisan yang diawali **"Contoh"** dan nama layanan contoh di beranda sudah diganti dengan isi bisnis Anda.
 - [ ] Artikel contoh sudah diganti atau dihapus.
@@ -120,8 +126,8 @@ Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, s
 
 | Event | Kapan Muncul | Parameter Bawaan |
 |---|---|---|
-| `page_context` | Saat halaman dimuat | `page_type` (`home`, `article_list`, `article_detail`, `contact`), `page_title`, (+ `article_category`, `article_slug`, `article_title` di detail artikel) |
-| `whatsapp_click` | Saat tombol dengan `data-cta="whatsapp"` diklik | `cta_label`, `cta_location`, `link_url` |
+| `page_context` | Saat halaman dimuat | `page_type` (`home`, `article_list`, `article_detail`, `contact`, `not_found`), `page_title`, (+ `article_category`, `article_slug`, `article_title` di detail artikel) |
+| `whatsapp_click` | Saat tombol dengan `data-cta="whatsapp"` diklik | `cta_type`, `cta_label`, `cta_location`, `link_url` |
 | `cta_click` | Saat tombol apa pun dengan `data-cta="..."` diklik, termasuk WhatsApp (`cta_type: "whatsapp"`) | `cta_type`, `cta_label`, `cta_location`, `link_url` |
 | `generate_lead` | Saat Form Kontak berhasil terkirim | `form_name: "contact_form"` |
 

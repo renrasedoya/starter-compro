@@ -1,6 +1,6 @@
 Options -Indexes
 
-# Folder ini hanya untuk gambar: matikan PHP dan tolak file skrip
+# Folder ini hanya untuk gambar: matikan PHP
 <IfModule mod_php.c>
     php_flag engine off
 </IfModule>
@@ -16,7 +16,8 @@ Options -Indexes
     Header set X-Content-Type-Options "nosniff"
 </IfModule>
 
-<FilesMatch "(?i)\.(php[0-9]*|phtml|phps|phar|sh|cgi|pl)(\.|$)">
+# Hanya nama file gambar yang boleh dibuka, dan nama berlapis seperti "foto.php.jpg" tetap ditolak
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phps|pht|phar|cgi|fcgi|pl|py|sh|shtml)\.|(?<!\.jpg|\.jpeg|\.png|\.webp|\.gif|\.ico)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

@@ -56,11 +56,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'body_scripts',
             'footer_scripts',
         ];
+        $errors = [];
         foreach ($fields as $key) {
-            save_setting($key, input_string($_POST, $key));
+            if (!isset($_POST[$key])) {
+                continue; // admin.js hanya mengirim kolom yang diubah
+            }
+            $value = input_string($_POST, $key);
+            if ($key === 'whatsapp_number') {
+                $value = normalize_whatsapp($value);
+            }
+
+            if ($key === 'site_name' && $value === '') {
+                $errors[] = 'Nama Perusahaan tidak boleh kosong.';
+            } elseif ($key === 'whatsapp_number' && !preg_match('/^[0-9]{8,15}$/', $value)) {
+                $errors[] = 'Nomor WhatsApp belum benar. Isi satu nomor saja, contoh: 6281234567890.';
+            } else {
+                save_setting($key, $value);
+            }
         }
 
-        $uploadErrors = [];
         foreach ($imageSettings as $key => $image) {
             $upload = upload_image($_FILES[$key] ?? [], $image['prefix'], $image['exts']);
             if ($upload['ok']) {
@@ -68,12 +82,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 save_setting($key, $upload['path']);
                 delete_upload($oldPath);
             } elseif (empty($upload['skipped'])) {
-                $uploadErrors[] = $image['label'] . ': ' . $upload['error'];
+                $errors[] = $image['label'] . ': ' . $upload['error'];
             }
         }
 
-        if ($uploadErrors) {
-            flash_set('admin_settings', 'Pengaturan tersimpan, tetapi ada gambar yang gagal diupload. ' . implode(' ', $uploadErrors), 'error');
+        if ($errors) {
+            flash_set('admin_settings', 'Sebagian pengaturan belum tersimpan. ' . implode(' ', $errors), 'error');
         } else {
             flash_set('admin_settings', 'Pengaturan situs dan script berhasil disimpan.');
         }
@@ -132,8 +146,8 @@ admin_page_head('Pengaturan Website', [], flash_get('admin_settings'));
             <tr>
                 <th scope="row"><label for="whatsapp_number">Nomor WhatsApp</label></th>
                 <td>
-                    <input type="text" id="whatsapp_number" name="whatsapp_number" class="wp-input" placeholder="6281234567890" value="<?= e($s['whatsapp_number'] ?? '') ?>">
-                    <div class="wp-help">Awali dengan 62, tanpa tanda + atau spasi. Contoh: 6281234567890.</div>
+                    <input type="text" id="whatsapp_number" name="whatsapp_number" class="wp-input" required placeholder="6281234567890" value="<?= e($s['whatsapp_number'] ?? '') ?>">
+                    <div class="wp-help">Isi satu nomor saja, misalnya 0812-3456-7890 atau 6281234567890. Penulisannya dirapikan otomatis.</div>
                 </td>
             </tr>
             <tr>

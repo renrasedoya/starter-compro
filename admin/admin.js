@@ -80,13 +80,32 @@
   if (panels.length) {
     showTabFromHash();
     window.addEventListener('hashchange', showTabFromHash);
+
+    // Kirim hanya kolom yang diubah, supaya tab Pengaturan yang lama tidak menimpa perubahan dari tab lain (misalnya kode GTM)
+    panels[0].closest('form').addEventListener('submit', function () {
+      var unchanged = [].filter.call(this.querySelectorAll('.wp-input, .wp-textarea'), function (el) { return el.value === el.defaultValue; });
+      unchanged.forEach(function (el) { el.disabled = true; });
+      setTimeout(function () { unchanged.forEach(function (el) { el.disabled = false; }); });
+    });
   }
+
+  // Tombol yang ditekan dua kali tidak mengirim form dua kali. defaultPrevented: dibatalkan di dialog "Hapus?" atau diurus editor artikel
+  document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+    var form = e.target;
+    if (form.dataset.sending) return e.preventDefault();
+    form.dataset.sending = '1';
+    setTimeout(function () { delete form.dataset.sending; }, 10000);
+  });
 
   // Isian yang salah harus terlihat: buka tab atau kotak yang sedang menyembunyikannya
   document.addEventListener('invalid', function (e) {
     var panel = e.target.closest('.nav-tab-panel');
     var card = e.target.closest('.wp-card.is-collapsed');
-    if (panel && panel.hidden) showTab(panel.id);
+    if (panel && panel.hidden) {
+      showTab(panel.id);
+      history.replaceState(null, '', '#' + panel.id); // agar tab sebelumnya bisa diklik lagi
+    }
     if (card) setCollapsed(card, false);
   }, true);
 

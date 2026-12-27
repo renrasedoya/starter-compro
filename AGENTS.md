@@ -56,6 +56,7 @@ Saat merombak tampilan di `frontend/`, **wajib pertahankan** semua hook, atribut
    - Tetap tampilkan daftar **Artikel** dan **Kategori** dinamis dari database SQLite.
 5. **Menu Mobile (`assets/js/main.js`):**
    - Tetap muat `assets/js/main.js` di `frontend/partials/footer.php`, serta pertahankan atribut `data-nav-toggle` pada tombol menu dan `data-nav-menu` pada daftar menu. Tanpa itu, menu di HP tidak bisa dibuka.
+   - File ini juga menampilkan hasil kirim form di layar HP dan mencegah pesan terkirim dua kali, jadi jangan hapus kedua bagian itu.
 
 ---
 

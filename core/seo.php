@@ -47,7 +47,7 @@ function build_page_seo(array $opts): array
             $org['email'] = $settings['contact_email'];
         }
         if (!empty($settings['whatsapp_number'])) {
-            $org['telephone'] = '+' . preg_replace('/[^0-9]/', '', (string) $settings['whatsapp_number']);
+            $org['telephone'] = '+' . normalize_whatsapp((string) $settings['whatsapp_number']);
         }
         if (!empty($settings['contact_address'])) {
             $org['address'] = [
@@ -145,19 +145,10 @@ function render_head_hooks(array $seo): void
     }
 
     // Core GTM dataLayer (siap untuk kelas GTM & GA4)
-    $events = [];
-    if (!empty($seo['data_layer'])) {
-        $events[] = $seo['data_layer'];
-    }
-    if (!empty($_SESSION['datalayer_lead_event'])) {
-        $events[] = $_SESSION['datalayer_lead_event'];
-        unset($_SESSION['datalayer_lead_event']);
-    }
-
     echo "    <script>\n";
     echo "      window.dataLayer = window.dataLayer || [];\n";
-    foreach ($events as $ev) {
-        echo '      window.dataLayer.push(' . json_encode($ev, $jsonFlags) . ");\n";
+    if (!empty($seo['data_layer'])) {
+        echo '      window.dataLayer.push(' . json_encode($seo['data_layer'], $jsonFlags) . ");\n";
     }
     echo "    </script>\n";
 
@@ -196,6 +187,7 @@ function render_footer_hooks(): void
     if (ctaType === 'whatsapp') {
       window.dataLayer.push({
         event: 'whatsapp_click',
+        cta_type: ctaType,
         cta_label: ctaLabel,
         cta_location: ctaLocation,
         link_url: linkUrl
@@ -220,5 +212,11 @@ HTML;
     if ($footerScripts !== '') {
         echo "<!-- Custom Footer Scripts -->\n";
         echo $footerScripts . "\n";
+    }
+
+    // Lead dari form kontak: sekali pakai, dan paling akhir supaya kode GTM / Pixel di kotak script mana pun sudah lebih dulu jalan
+    if (!empty($_SESSION['datalayer_lead_event'])) {
+        echo '<script>window.dataLayer.push(' . json_encode($_SESSION['datalayer_lead_event'], JSON_HEX_TAG) . ");</script>\n";
+        unset($_SESSION['datalayer_lead_event']);
     }
 }
