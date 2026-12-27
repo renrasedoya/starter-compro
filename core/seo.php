@@ -24,8 +24,9 @@ function build_page_seo(array $opts): array
     $pageType = (string) ($opts['page_type'] ?? 'page');
     $ogType = (string) ($opts['og_type'] ?? 'website');
     $ogImage = (string) ($opts['og_image'] ?? '');
-    if ($ogImage === '' && !empty($settings['site_logo'])) {
-        $ogImage = site_url('/' . ltrim((string) $settings['site_logo'], '/'));
+    $fallbackImage = ($settings['default_og_image'] ?? '') ?: ($settings['site_logo'] ?? '');
+    if ($ogImage === '' && $fallbackImage !== '') {
+        $ogImage = site_url('/' . ltrim($fallbackImage, '/'));
     }
 
     // JSON-LD Schema otomatis
@@ -199,15 +200,14 @@ function render_footer_hooks(): void
         cta_location: ctaLocation,
         link_url: linkUrl
       });
-    } else {
-      window.dataLayer.push({
-        event: 'cta_click',
-        cta_type: ctaType,
-        cta_label: ctaLabel,
-        cta_location: ctaLocation,
-        link_url: linkUrl
-      });
     }
+    window.dataLayer.push({
+      event: 'cta_click',
+      cta_type: ctaType,
+      cta_label: ctaLabel,
+      cta_location: ctaLocation,
+      link_url: linkUrl
+    });
   });
 })();
 </script>

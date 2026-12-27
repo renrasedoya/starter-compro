@@ -37,7 +37,12 @@ function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
             <li><a href="<?= e(url_path('/admin/settings.php')) ?>" class="<?= $activeNav === 'settings' ? 'active' : '' ?>">Pengaturan</a></li>
             <li class="wp-nav-divider"></li>
             <li><a href="<?= e(url_path('/')) ?>" target="_blank" rel="noopener">Lihat Website ↗</a></li>
-            <li><a href="<?= e(url_path('/admin/logout.php')) ?>">Keluar</a></li>
+            <li>
+                <form method="POST" action="<?= e(url_path('/admin/logout.php')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit">Keluar</button>
+                </form>
+            </li>
         </ul>
     </aside>
 
@@ -49,6 +54,13 @@ function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
             </div>
         </header>
         <main class="wp-content">
+            <?php if (admin_uses_default_password()): ?>
+                <div class="wp-notice wp-notice-error">
+                    <strong>Password admin masih bawaan (<?= e(DEFAULT_ADMIN_PASSWORD) ?>).</strong>
+                    Siapa pun bisa menebaknya dan masuk ke panel ini.
+                    <a href="<?= e(url_path('/admin/settings.php#ganti-password')) ?>">Ganti password sekarang →</a>
+                </div>
+            <?php endif; ?>
     <?php
 }
 
@@ -58,6 +70,16 @@ function admin_footer(): void
         </main>
     </div>
 </div>
+<script>
+// Peringatkan sebelum form dikirim, supaya isian lain tidak hilang karena file terlalu besar
+document.querySelectorAll('input[type="file"]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    var tooBig = input.files.length > 0 && input.files[0].size > <?= max_upload_bytes() ?>;
+    input.setCustomValidity(tooBig ? 'Ukuran file terlalu besar. Maksimal <?= e(max_upload_label()) ?>.' : '');
+    input.reportValidity();
+  });
+});
+</script>
 </body>
 </html>
     <?php

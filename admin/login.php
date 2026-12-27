@@ -13,13 +13,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         $error = 'Sesi login kedaluwarsa. Silakan muat ulang halaman dan coba lagi.';
     } else {
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
-        if (attempt_login($username, $password)) {
+        $password = $_POST['password'] ?? '';
+        $login = attempt_login(input_string($_POST, 'username'), is_string($password) ? $password : '');
+        if ($login['ok']) {
             header('Location: ' . url_path('/admin/index.php'));
             exit;
         }
-        $error = 'Username atau password salah.';
+        $error = $login['error'];
     }
 }
 
@@ -47,7 +47,7 @@ $siteName = get_setting('site_name', 'Company Profile');
                     <?= csrf_field() ?>
                     <div class="wp-field">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username" class="wp-input" required autofocus value="<?= e($_POST['username'] ?? '') ?>">
+                        <input type="text" id="username" name="username" class="wp-input" required autofocus value="<?= e(input_string($_POST, 'username')) ?>">
                     </div>
                     <div class="wp-field">
                         <label for="password">Password</label>

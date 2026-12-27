@@ -10,8 +10,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     if (verify_csrf($_POST['csrf_token'] ?? null)) {
         $id = (int) ($_POST['id'] ?? 0);
         if ($id > 0) {
+            $imageStmt = db()->prepare('SELECT featured_image FROM articles WHERE id = ?');
+            $imageStmt->execute([$id]);
+            $featuredImage = (string) $imageStmt->fetchColumn();
+
             $stmt = db()->prepare('DELETE FROM articles WHERE id = ?');
             $stmt->execute([$id]);
+            delete_upload($featuredImage);
             flash_set('admin_articles', 'Artikel berhasil dihapus.');
         }
     } else {

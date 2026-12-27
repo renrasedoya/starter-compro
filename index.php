@@ -29,9 +29,9 @@ $contactResult = null;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['form_action'] ?? '') === 'contact_submit') {
     $contactResult = handle_contact_submission();
     if ($contactResult['ok']) {
-        $redirectTo = $_POST['redirect_to'] ?? $requestPath;
-        if (!is_string($redirectTo) || !str_starts_with($redirectTo, '/')) {
-            $redirectTo = '/kontak';
+        $redirectTo = input_string($_POST, 'redirect_to');
+        if (!is_safe_redirect_path($redirectTo)) {
+            $redirectTo = url_path('/kontak');
         }
         header('Location: ' . $redirectTo);
         exit;
@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['form_action'] ?
 // Fallback query string (?page=artikel&slug=...) jika server tanpa rewrite
 $pageParam = $_GET['page'] ?? '';
 if ($pageParam === 'artikel') {
-    $slugParam = trim((string) ($_GET['slug'] ?? ''));
+    $slugParam = input_string($_GET, 'slug');
     $requestPath = $slugParam !== '' ? '/artikel/' . $slugParam : '/artikel';
 } elseif ($pageParam === 'kontak') {
     $requestPath = '/kontak';
@@ -73,7 +73,7 @@ if ($requestPath === '/' || $requestPath === '/index.php') {
 }
 
 if ($requestPath === '/artikel') {
-    $activeCategorySlug = trim((string) ($_GET['kategori'] ?? ''));
+    $activeCategorySlug = input_string($_GET, 'kategori');
     $categories = db()->query("SELECT * FROM categories ORDER BY name ASC")->fetchAll();
 
     if ($activeCategorySlug !== '') {

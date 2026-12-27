@@ -2,9 +2,11 @@
 declare(strict_types=1);
 /** @var array $seo */
 /** @var array $settings */
-$currentPath = '/' . trim((string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'), '/');
+/** @var string $requestPath path tanpa nama subfolder, dihitung di index.php */
+$currentPath = $requestPath;
 $siteName = $settings['site_name'] ?? 'Company Profile';
 $siteLogo = trim((string) ($settings['site_logo'] ?? ''));
+$siteFavicon = trim((string) ($settings['site_favicon'] ?? ''));
 $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?: $siteName, 0, 2));
 ?>
 <!DOCTYPE html>
@@ -13,6 +15,9 @@ $initials = strtoupper(mb_substr(preg_replace('/^(PT|CV)\s+/i', '', $siteName) ?
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php render_head_hooks($seo); ?>
+    <?php if ($siteFavicon !== ''): ?>
+        <link rel="icon" href="<?= e(url_path('/' . ltrim($siteFavicon, '/'))) ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="<?= e(url_path('/assets/css/style.css')) ?>">
 </head>
 <body>

@@ -8,8 +8,8 @@ declare(strict_types=1);
  */
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
-// Blokir akses langsung ke storage/ dan core/ seperti .htaccess
-if (preg_match('#^/(storage|core)(/|$)#', $uriPath)) {
+// Blokir akses langsung ke folder & file sensitif seperti .htaccess
+if (preg_match('#^/(storage|core)(/|$)|/\.(git|env)|\.(sqlite3?|db)(-(wal|shm|journal))?$#i', $uriPath)) {
     http_response_code(403);
     echo '403 Forbidden';
     return true;

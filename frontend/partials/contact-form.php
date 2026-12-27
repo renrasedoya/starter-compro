@@ -3,7 +3,7 @@ declare(strict_types=1);
 /** @var array|null $contactResult */
 /** @var string $redirectTarget */
 $flash = flash_get('contact_status');
-$redirectTo = $redirectTarget ?? '/kontak';
+$redirectTo = $redirectTarget ?? url_path('/kontak');
 ?>
 <div class="card">
     <h3 style="margin-bottom: 6px;">Kirim Pesan kepada Kami</h3>
@@ -37,7 +37,7 @@ $redirectTo = $redirectTarget ?? '/kontak';
                 class="form-control"
                 required
                 placeholder="Contoh: Budi Santoso"
-                value="<?= e($_POST['name'] ?? '') ?>"
+                value="<?= e(input_string($_POST, 'name')) ?>"
             >
         </div>
 
@@ -50,7 +50,7 @@ $redirectTo = $redirectTarget ?? '/kontak';
                 class="form-control"
                 required
                 placeholder="Contoh: 0812-3456-7890 atau budi@perusahaan.id"
-                value="<?= e($_POST['contact'] ?? '') ?>"
+                value="<?= e(input_string($_POST, 'contact')) ?>"
             >
         </div>
 
@@ -63,7 +63,7 @@ $redirectTo = $redirectTarget ?? '/kontak';
                 class="form-control"
                 required
                 placeholder="Ceritakan singkat kebutuhan bisnis Anda..."
-            ><?= e($_POST['message'] ?? '') ?></textarea>
+            ><?= e(input_string($_POST, 'message')) ?></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary" style="width: 100%;">

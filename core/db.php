@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+const DEFAULT_ADMIN_PASSWORD = 'admin123';
+
+// Naikkan angka ini setiap kali init_database() berubah (tabel atau setting default baru)
+const DB_SCHEMA_VERSION = 1;
+
 function db(): PDO
 {
     static $pdo = null;
@@ -12,24 +17,44 @@ function db(): PDO
         mkdir(STORAGE_DIR, 0755, true);
     }
 
-    $isNewDb = !file_exists(DB_PATH);
-
     $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 
+    $pdo->exec('PRAGMA busy_timeout = 5000;');
     $pdo->exec('PRAGMA foreign_keys = ON;');
-    $pdo->exec('PRAGMA journal_mode = WAL;');
 
-    init_database($pdo, $isNewDb);
+    if (db_schema_version($pdo) < DB_SCHEMA_VERSION) {
+        $pdo->exec('PRAGMA journal_mode = WAL;');
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            // Cek ulang setelah memegang kunci: request lain bisa saja sudah menyelesaikannya
+            if (db_schema_version($pdo) < DB_SCHEMA_VERSION) {
+                init_database($pdo);
+                $pdo->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
+            }
+            $pdo->exec('COMMIT');
+        } catch (Throwable $e) {
+            $pdo->exec('ROLLBACK');
+            throw $e;
+        }
+    }
 
     return $pdo;
 }
 
-function init_database(PDO $pdo, bool $forceSeed = false): void
+function db_schema_version(PDO $pdo): int
 {
+    return (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+}
+
+function init_database(PDO $pdo): void
+{
+    // Data contoh hanya untuk database yang benar-benar baru, bukan yang isinya sengaja dihapus user
+    $isNewDb = (int) $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'settings'")->fetchColumn() === 0;
+
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,13 +100,20 @@ function init_database(PDO $pdo, bool $forceSeed = false): void
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL DEFAULT ''
         );
+
+        CREATE TABLE IF NOT EXISTS login_attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ip TEXT NOT NULL,
+            attempted_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts (ip, attempted_at);
     ");
 
     // Seed user admin jika belum ada
     $userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
     if ($userCount === 0) {
         $stmt = $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
-        $stmt->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT)]);
+        $stmt->execute(['admin', password_hash(DEFAULT_ADMIN_PASSWORD, PASSWORD_DEFAULT)]);
     }
 
     // Seed settings default jika belum ada
@@ -93,6 +125,8 @@ function init_database(PDO $pdo, bool $forceSeed = false): void
         'contact_email'    => 'halo@nusantaradigital.co.id',
         'contact_address'  => 'Jl. Jenderal Sudirman Kav. 28, Jakarta Selatan',
         'site_logo'        => '',
+        'site_favicon'     => '',
+        'default_og_image' => '',
         'header_scripts'   => '',
         'body_scripts'     => '',
         'footer_scripts'   => '',
@@ -103,9 +137,7 @@ function init_database(PDO $pdo, bool $forceSeed = false): void
         $setStmt->execute([$k, $v]);
     }
 
-    // Seed kategori, artikel contoh, dan pesan contoh hanya saat database benar-benar baru
-    $catCount = (int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
-    if ($forceSeed || $catCount === 0) {
+    if ($isNewDb) {
         $categories = [
             ['Tips Bisnis', 'tips-bisnis'],
             ['Strategi Digital', 'strategi-digital'],
@@ -115,10 +147,7 @@ function init_database(PDO $pdo, bool $forceSeed = false): void
         foreach ($categories as $cat) {
             $catStmt->execute($cat);
         }
-    }
 
-    $artCount = (int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn();
-    if ($forceSeed && $artCount === 0) {
         $catMap = [];
         foreach ($pdo->query('SELECT id, slug FROM categories')->fetchAll() as $row) {
             $catMap[$row['slug']] = (int) $row['id'];
@@ -183,10 +212,7 @@ Konsistensi menerbitkan 2 hingga 4 artikel berkualitas per bulan sudah cukup unt
         foreach ($seedArticles as $art) {
             $artStmt->execute($art);
         }
-    }
 
-    $msgCount = (int) $pdo->query('SELECT COUNT(*) FROM contact_messages')->fetchColumn();
-    if ($forceSeed && $msgCount === 0) {
         $msgStmt = $pdo->prepare('INSERT INTO contact_messages (name, contact, message, is_read) VALUES (?, ?, ?, 0)');
         $msgStmt->execute([
             'Budi Santoso (Contoh Pesan)',
