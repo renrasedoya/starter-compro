@@ -5,7 +5,36 @@ require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_admin();
 require_once __DIR__ . '/layout.php';
 
+$imageSettings = [
+    'site_logo' => [
+        'label'  => 'Logo Perusahaan',
+        'prefix' => 'logo',
+        'exts'   => ['jpg', 'png', 'webp', 'gif'],
+        'accept' => 'image/jpeg,image/png,image/webp,image/gif',
+        'help'   => 'Format PNG transparan / JPG / WebP. Tanpa logo, website memakai inisial teks.',
+    ],
+    'site_favicon' => [
+        'label'  => 'Favicon',
+        'prefix' => 'favicon',
+        'exts'   => ['png', 'ico', 'webp'],
+        'accept' => '.png,.ico,.webp',
+        'help'   => 'Ikon kecil di tab browser. Format PNG / ICO / WebP, sebaiknya persegi (misalnya 512×512).',
+    ],
+    'default_og_image' => [
+        'label'  => 'Default OG Image',
+        'prefix' => 'og',
+        'exts'   => ['jpg', 'png', 'webp'],
+        'accept' => 'image/jpeg,image/png,image/webp',
+        'help'   => 'Gambar yang muncul saat link website dibagikan di WhatsApp / media sosial. Format JPG / PNG / WebP, rekomendasi 1200×630.',
+    ],
+];
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    if (post_exceeds_server_limit()) {
+        flash_set('admin_settings', 'Total ukuran file terlalu besar, jadi tidak ada yang disimpan. Maksimal ' . max_upload_label() . ' per gambar, silakan upload satu per satu.', 'error');
+        header('Location: ' . url_path('/admin/settings.php'));
+        exit;
+    }
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         flash_set('admin_settings', 'Token keamanan tidak valid.', 'error');
         header('Location: ' . url_path('/admin/settings.php'));
@@ -27,27 +56,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'footer_scripts',
         ];
         foreach ($fields as $key) {
-            save_setting($key, trim((string) ($_POST[$key] ?? '')));
+            save_setting($key, input_string($_POST, $key));
         }
 
-        if (!empty($_POST['remove_logo'])) {
-            save_setting('site_logo', '');
-        }
-
-        $uploadError = '';
-        if (!empty($_FILES['site_logo']) && ($_FILES['site_logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $upload = upload_image($_FILES['site_logo'], 'logo');
+        $uploadErrors = [];
+        foreach ($imageSettings as $key => $image) {
+            $upload = upload_image($_FILES[$key] ?? [], $image['prefix'], $image['exts']);
             if ($upload['ok']) {
-                save_setting('site_logo', (string) $upload['path']);
-            } else {
-                $uploadError = (string) ($upload['error'] ?? 'Gagal upload logo.');
+                $oldPath = get_setting($key);
+                save_setting($key, $upload['path']);
+                delete_upload($oldPath);
+            } elseif (empty($upload['skipped'])) {
+                $uploadErrors[] = $image['label'] . ': ' . $upload['error'];
             }
         }
 
-        if ($uploadError !== '') {
-            flash_set('admin_settings', 'Pengaturan tersimpan, tetapi logo gagal diupload: ' . $uploadError, 'error');
+        if ($uploadErrors) {
+            flash_set('admin_settings', 'Pengaturan tersimpan, tetapi ada gambar yang gagal diupload. ' . implode(' ', $uploadErrors), 'error');
         } else {
             flash_set('admin_settings', 'Pengaturan situs dan script berhasil disimpan.');
+        }
+    } elseif ($section === 'remove_image') {
+        $key = input_string($_POST, 'image_key');
+        if (isset($imageSettings[$key])) {
+            $oldPath = get_setting($key);
+            save_setting($key, '');
+            delete_upload($oldPath);
+            flash_set('admin_settings', $imageSettings[$key]['label'] . ' berhasil dihapus.');
         }
     } elseif ($section === 'password') {
         // Password tidak di-trim: spasi di awal/akhir bisa jadi memang bagian dari password
@@ -130,19 +165,26 @@ admin_header('Pengaturan', 'settings');
                 <textarea id="contact_address" name="contact_address" rows="2" class="wp-textarea"><?= e($s['contact_address'] ?? '') ?></textarea>
             </div>
 
-            <div class="wp-field" style="margin-bottom: 0;">
-                <label for="site_logo">Logo Perusahaan (Opsional)</label>
-                <?php if (!empty($s['site_logo'])): ?>
-                    <div style="margin-bottom: 10px;">
-                        <img src="<?= e(url_path('/' . ltrim((string) $s['site_logo'], '/'))) ?>" alt="Logo" style="max-height: 52px; border: 1px solid var(--wp-border-light); padding: 4px; border-radius: 4px; background: #fff;">
-                        <label style="display: flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 400; font-size: 12.5px; color: var(--wp-danger);">
-                            <input type="checkbox" name="remove_logo" value="1"> Hapus logo (gunakan inisial teks)
-                        </label>
-                    </div>
-                <?php endif; ?>
-                <input type="file" id="site_logo" name="site_logo" accept="image/jpeg,image/png,image/webp,image/gif" class="wp-input">
-                <div class="wp-help">Format PNG transparan / JPG / WebP. Maksimal 3 MB.</div>
-            </div>
+            <?php foreach ($imageSettings as $key => $image): ?>
+                <div class="wp-field">
+                    <label for="<?= e($key) ?>"><?= e($image['label']) ?> (Opsional)</label>
+                    <?php if (!empty($s[$key])): ?>
+                        <div class="wp-image-preview">
+                            <img src="<?= e(url_path('/' . ltrim($s[$key], '/'))) ?>" alt="Preview <?= e($image['label']) ?>">
+                            <button
+                                type="submit"
+                                form="form-hapus-gambar"
+                                name="image_key"
+                                value="<?= e($key) ?>"
+                                class="wp-btn wp-btn-danger wp-btn-sm"
+                                onclick="return confirm('Hapus <?= e($image['label']) ?>? Perubahan lain di halaman ini yang belum disimpan akan hilang.');"
+                            >Hapus <?= e($image['label']) ?></button>
+                        </div>
+                    <?php endif; ?>
+                    <input type="file" id="<?= e($key) ?>" name="<?= e($key) ?>" accept="<?= e($image['accept']) ?>" class="wp-input">
+                    <div class="wp-help"><?= e($image['help']) ?> Maksimal <?= e(max_upload_label()) ?>.</div>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 
@@ -167,6 +209,12 @@ admin_header('Pengaturan', 'settings');
             <button type="submit" class="wp-btn wp-btn-primary">Simpan Pengaturan</button>
         </div>
     </div>
+</form>
+
+<!-- Terpisah dari form utama agar menekan Enter di kolom teks tidak memicu tombol hapus -->
+<form method="POST" action="<?= e(url_path('/admin/settings.php')) ?>" id="form-hapus-gambar">
+    <?= csrf_field() ?>
+    <input type="hidden" name="section" value="remove_image">
 </form>
 
 <form method="POST" action="<?= e(url_path('/admin/settings.php')) ?>">

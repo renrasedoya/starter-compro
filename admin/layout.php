@@ -70,6 +70,16 @@ function admin_footer(): void
         </main>
     </div>
 </div>
+<script>
+// Peringatkan sebelum form dikirim, supaya isian lain tidak hilang karena file terlalu besar
+document.querySelectorAll('input[type="file"]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    var tooBig = input.files.length > 0 && input.files[0].size > <?= max_upload_bytes() ?>;
+    input.setCustomValidity(tooBig ? 'Ukuran file terlalu besar. Maksimal <?= e(max_upload_label()) ?>.' : '');
+    input.reportValidity();
+  });
+});
+</script>
 </body>
 </html>
     <?php

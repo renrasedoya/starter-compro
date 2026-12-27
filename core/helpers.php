@@ -315,19 +315,66 @@ function is_safe_content_url(string $url, array $allowedSchemes): bool
     return true;
 }
 
-function upload_image(array $file, string $prefix = 'img'): array
+/** Ubah nilai php.ini seperti "8M" menjadi byte. */
+function ini_bytes(string $value): int
+{
+    $number = (int) $value;
+    return match (strtolower(substr(trim($value), -1))) {
+        'g'     => $number * 1024 ** 3,
+        'm'     => $number * 1024 ** 2,
+        'k'     => $number * 1024,
+        default => $number,
+    };
+}
+
+/** Batas upload efektif: 3 MB atau batas server jika lebih kecil (0 di php.ini berarti tanpa batas). */
+function max_upload_bytes(): int
+{
+    return min(array_filter([
+        3 * 1024 * 1024,
+        ini_bytes((string) ini_get('upload_max_filesize')),
+        ini_bytes((string) ini_get('post_max_size')),
+    ], static fn (int $bytes): bool => $bytes > 0));
+}
+
+function max_upload_label(): string
+{
+    return str_replace('.', ',', (string) round(max_upload_bytes() / 1024 ** 2, 1)) . ' MB';
+}
+
+/** Jika kiriman melebihi post_max_size, PHP mengosongkan $_POST dan $_FILES sehingga cek CSRF ikut gagal. */
+function post_exceeds_server_limit(): bool
+{
+    $limit = ini_bytes((string) ini_get('post_max_size'));
+    return $limit > 0 && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit;
+}
+
+/** Hapus file lama milik situs. Hanya file di dalam uploads/ yang boleh terhapus. */
+function delete_upload(string $path): void
+{
+    $root = realpath(UPLOADS_DIR);
+    $file = $path !== '' ? realpath(APP_ROOT . '/' . ltrim($path, '/')) : false;
+    if ($root === false || $file === false || !is_file($file)) {
+        return;
+    }
+    if (!str_starts_with($file, $root . DIRECTORY_SEPARATOR) || str_starts_with(basename($file), '.')) {
+        return;
+    }
+    @unlink($file);
+}
+
+function upload_image(array $file, string $prefix = 'img', array $allowedExts = ['jpg', 'png', 'webp', 'gif']): array
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return ['ok' => false, 'skipped' => true, 'error' => 'Tidak ada file dipilih.'];
     }
 
-    if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
-        return ['ok' => false, 'error' => 'Upload gagal (kode error: ' . (int) $file['error'] . ').'];
+    $errorCode = $file['error'] ?? UPLOAD_ERR_OK;
+    if (in_array($errorCode, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || (int) ($file['size'] ?? 0) > max_upload_bytes()) {
+        return ['ok' => false, 'error' => 'Ukuran file terlalu besar. Maksimal ' . max_upload_label() . ', silakan perkecil gambarnya dulu.'];
     }
-
-    $maxBytes = 3 * 1024 * 1024; // 3 MB
-    if ((int) ($file['size'] ?? 0) > $maxBytes) {
-        return ['ok' => false, 'error' => 'Ukuran gambar maksimal 3 MB.'];
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'error' => 'Upload gagal (kode error: ' . (int) $errorCode . '). Silakan coba lagi.'];
     }
 
     $tmpName = (string) ($file['tmp_name'] ?? '');
@@ -337,22 +384,29 @@ function upload_image(array $file, string $prefix = 'img'): array
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($tmpName) ?: '';
-    $allowedMimes = [
-        'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
-        'image/webp' => 'webp',
-        'image/gif'  => 'gif',
+    $extByMime = [
+        'image/jpeg'               => 'jpg',
+        'image/png'                => 'png',
+        'image/webp'               => 'webp',
+        'image/gif'                => 'gif',
+        'image/x-icon'             => 'ico',
+        'image/vnd.microsoft.icon' => 'ico',
     ];
+    $ext = $extByMime[$mime] ?? '';
 
-    if (!isset($allowedMimes[$mime])) {
-        return ['ok' => false, 'error' => 'Format gambar harus JPG, PNG, WebP, atau GIF.'];
+    if (!in_array($ext, $allowedExts, true)) {
+        return ['ok' => false, 'error' => 'Format gambar harus ' . strtoupper(implode(', ', $allowedExts)) . '.'];
+    }
+
+    $imageInfo = @getimagesize($tmpName);
+    if ($imageInfo === false || ($extByMime[$imageInfo['mime']] ?? '') !== $ext) {
+        return ['ok' => false, 'error' => 'File ini rusak atau bukan gambar yang valid.'];
     }
 
     if (!is_dir(UPLOADS_DIR)) {
         mkdir(UPLOADS_DIR, 0755, true);
     }
 
-    $ext = $allowedMimes[$mime];
     $safePrefix = preg_replace('/[^a-z0-9_-]/i', '', $prefix) ?: 'img';
     $filename = $safePrefix . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
     $destination = UPLOADS_DIR . '/' . $filename;

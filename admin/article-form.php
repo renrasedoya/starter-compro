@@ -35,7 +35,9 @@ if ($isEdit) {
 
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+    if (post_exceeds_server_limit()) {
+        $error = 'Artikel belum tersimpan karena ukuran file terlalu besar. Maksimal ' . max_upload_label() . '. Tekan tombol Kembali di browser agar tulisan Anda tidak hilang, lalu pilih gambar yang lebih kecil.';
+    } elseif (!verify_csrf($_POST['csrf_token'] ?? null)) {
         $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
     } else {
         $title = trim((string) ($_POST['title'] ?? ''));
@@ -49,23 +51,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
         $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
         $metaDesc = trim((string) ($_POST['meta_description'] ?? ''));
-        $featuredImage = (string) ($article['featured_image'] ?? '');
+        $oldImage = (string) $article['featured_image'];
+        $featuredImage = !empty($_POST['remove_featured_image']) ? '' : $oldImage;
 
-        if (!empty($_POST['remove_featured_image'])) {
-            $featuredImage = '';
-        }
-
-        if (!empty($_FILES['featured_image']) && ($_FILES['featured_image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $upload = upload_image($_FILES['featured_image'], 'artikel');
-            if (!$upload['ok']) {
-                $error = (string) ($upload['error'] ?? 'Gagal upload gambar.');
-            } else {
-                $featuredImage = (string) $upload['path'];
-            }
-        }
-
-        if ($error === '' && $title === '') {
+        // Upload paling akhir, agar validasi yang gagal tidak meninggalkan file yatim di uploads/
+        if ($title === '') {
             $error = 'Judul artikel wajib diisi.';
+        } else {
+            $upload = upload_image($_FILES['featured_image'] ?? [], 'artikel');
+            if ($upload['ok']) {
+                $featuredImage = $upload['path'];
+            } elseif (empty($upload['skipped'])) {
+                $error = $upload['error'];
+            }
         }
 
         if ($error === '') {
@@ -106,6 +104,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     ':updated_at'       => $now,
                     ':id'               => $id,
                 ]);
+                if ($featuredImage !== $oldImage) {
+                    delete_upload($oldImage);
+                }
                 flash_set('admin_article_form', 'Artikel berhasil diperbarui.');
                 header('Location: ' . url_path('/admin/article-form.php?id=' . $id));
                 exit;
@@ -150,7 +151,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'status'           => $status,
             'meta_title'       => $metaTitle,
             'meta_description' => $metaDesc,
-            'featured_image'   => $featuredImage,
         ]);
     }
 }
@@ -348,7 +348,7 @@ admin_header($isEdit ? 'Edit Artikel' : 'Tambah Artikel Baru', 'articles');
                     <?php endif; ?>
                     <div class="wp-field" style="margin-bottom: 0;">
                         <input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp,image/gif" class="wp-input">
-                        <div class="wp-help">Format JPG, PNG, WebP, atau GIF. Maksimal 3 MB.</div>
+                        <div class="wp-help">Format JPG, PNG, WebP, atau GIF. Maksimal <?= e(max_upload_label()) ?>.</div>
                     </div>
                 </div>
             </div>
