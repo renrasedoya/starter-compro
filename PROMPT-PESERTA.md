@@ -1,37 +1,46 @@
 # Contoh Prompt Siap Pakai (Tinggal Copy-Paste & Ganti Isi Bisnis Anda)
 
-Gunakan contoh prompt di bawah ini satu per satu di aplikasi AI Anda (Claude Code / Cursor / Antigravity). Tidak perlu mengerti kode — cukup jelaskan seperti berbicara ke desainer website!
+Gunakan contoh prompt di bawah ini satu per satu di aplikasi AI Anda (Claude Code / Cursor / Antigravity). Tidak perlu mengerti kode, cukup bicara seperti ke desainer website!
 
-> **Catatan:** Starter repo ini sudah dilengkapi `CLAUDE.md` & `AGENTS.md` agar AI otomatis menjaga Admin Panel, SEO, Form Kontak, dan pelacakan WhatsApp/GTM tetap aman.
+> **Catatan:** Website ini sudah dilengkapi aturan khusus untuk AI (`CLAUDE.md` & `AGENTS.md`). Jadi, Admin Panel, form kontak, dan tombol WhatsApp Anda tetap aman saat tampilannya diubah.
 
 ---
 
-## Langkah 1 · Ubah Isi & Identitas Bisnis (Wajib Pertama)
-> Tolong ubah seluruh isi halaman depan website ini untuk bisnis saya:
-> - **Nama bisnis:** [Contoh: Kopi Nusantara Roastery]
+## Langkah 1 · Isi Identitas Bisnis (Wajib Pertama)
+
+**A. Isi dulu lewat Admin Panel, tanpa AI.**
+1. Buka `http://localhost:8000/admin`, lalu login.
+2. Klik menu **Pengaturan**.
+3. Isi **nama perusahaan**, **tagline**, **deskripsi singkat**, dan **nomor WhatsApp** Anda.
+4. Klik **Simpan Perubahan**.
+
+Nama, deskripsi, dan tombol WhatsApp di seluruh website langsung ikut berubah.
+
+**B. Setelah itu, minta AI menyesuaikan tulisan di halaman depan:**
+> Tolong ubah tulisan di halaman depan website ini supaya cocok dengan bisnis saya:
 > - **Bidang usaha:** [Contoh: Supplier biji kopi arabika untuk kafe & hotel]
 > - **Target pelanggan:** [Contoh: Pemilik kafe dan restoran di Indonesia]
 > - **Keunggulan utama:** [Contoh: Roasting segar tiap minggu, kirim seluruh Indonesia, bisa pesan sampel gratis]
-> - **Nomor WhatsApp tombol kontak:** [Contoh: 6281234567890]
+> - **Angka yang benar-benar kami punya:** [Contoh: 50 kafe langganan, berdiri sejak 2018. Kalau belum ada, tulis "belum ada"]
 >
-> Buat bahasanya rapi, profesional, dan meyakinkan. Jangan ubah fitur admin panel, database, form kontak, atau atribut pelacakan WhatsApp.
+> Buat bahasanya rapi, profesional, dan meyakinkan. Ganti angka contoh seperti "100+ klien" dan "98%" dengan angka saya, atau hapus kalau belum ada. Nama bisnis, deskripsi, dan nomor WhatsApp sudah saya isi di Admin Panel, jadi tetap ambil dari sana.
 
 ---
 
 ## Langkah 2 · Ganti Warna, Font & Suasana Tampilan
 > Tolong ubah tampilan halaman depan agar terlihat lebih **[pilih: elegan & mewah / modern & minimalis / hangat & ramah / tegas & korporat]**.
 > - Warna utama: **[Contoh: biru navy]**
-> - Warna aksen tombol: **[Contoh: oranye hangat / emas]**
+> - Warna tombol: **[Contoh: oranye hangat / emas]**
 > - Pastikan tampilannya rapi dan enak dibaca saat dibuka di HP.
 
 ---
 
-## Langkah 3 · Tambah Bagian Layanan & Testimoni
-> Tolong tambahkan 2 bagian baru di halaman depan sebelum bagian Artikel:
-> 1. **Layanan / Produk Utama** (buat 3 kartu sejajar berisi judul, penjelasan singkat, dan tombol "Tanya via WhatsApp" yang tetap punya atribut `data-cta="whatsapp"`).
-> 2. **Testimoni Klien** (buat 3 kotak testimoni singkat yang rapi).
->
-> Gunakan teks contoh yang nyambung dengan bisnis saya agar nanti mudah saya edit.
+## Langkah 3 · Sesuaikan Layanan & Tambah Testimoni
+> Tolong ubah halaman depan:
+> 1. **Layanan:** ganti isi 3 kartu layanan yang sudah ada dengan layanan bisnis saya: [sebutkan 3 layanan Anda]. Tombol "Tanya via WhatsApp" tetap ada dan tetap berfungsi seperti sekarang.
+> 2. **Testimoni Klien:** tambahkan bagian baru sebelum bagian Artikel, berisi 3 kotak testimoni singkat yang rapi. Beri tulisan "Contoh" supaya saya ingat menggantinya.
+
+> **Penting:** testimoni buatan AI hanya contoh. Ganti dengan testimoni asli dari klien Anda **sebelum website online**. Kalau belum punya, minta AI menghapus bagian itu dulu.
 
 ---
 
@@ -44,7 +53,8 @@ Gunakan contoh prompt di bawah ini satu per satu di aplikasi AI Anda (Claude Cod
 ---
 
 ## Tips Singkat Saat Vibe Coding
-1. **Minta 1–2 perubahan dulu per prompt** — hasilnya jauh lebih rapi daripada minta 10 hal sekaligus.
-2. **Langsung refresh browser** setelah AI selesai biar langsung kelihatan hasilnya.
-3. **Isi identitas bisnis & artikel lewat Admin Panel** (`/admin`), sedangkan ubah desain/copywriting halaman depan lewat AI.
+1. **Minta 1–2 perubahan dulu per prompt.** Hasilnya jauh lebih rapi daripada minta 10 hal sekaligus.
+2. **Langsung refresh browser** setelah AI selesai supaya kelihatan hasilnya.
+3. **Isi identitas bisnis & artikel lewat Admin Panel** (`/admin`), sedangkan desain dan tulisan halaman depan lewat AI.
 4. **Kalau tampilan jadi aneh**, cukup ketik: *"Tolong kembalikan tampilan tadi ke versi sebelumnya, yang barusan kurang cocok."*
+5. **Sebelum link dibagikan**, ganti password `admin123` dan cek daftar di `README.md` bagian 6.

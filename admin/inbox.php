@@ -36,80 +36,70 @@ if ($filter === 'unread') {
     $messages = db()->query('SELECT * FROM contact_messages ORDER BY created_at DESC')->fetchAll();
 }
 
-$flash = flash_get('admin_inbox');
-admin_header('Pesan Masuk', 'inbox');
+admin_header('Inbox Kontak', 'inbox');
+admin_page_head('Inbox Kontak', [], flash_get('admin_inbox'));
 ?>
 
-<div class="wp-page-head">
-    <h1>Inbox Form Kontak</h1>
-</div>
+<ul class="wp-tabs">
+    <li><a href="<?= e(url_path('/admin/inbox.php')) ?>" <?= $filter !== 'unread' ? 'aria-current="page"' : '' ?>>Semua</a> (<?= $allCount ?>)</li>
+    <li><a href="<?= e(url_path('/admin/inbox.php?filter=unread')) ?>" <?= $filter === 'unread' ? 'aria-current="page"' : '' ?>>Belum Dibaca</a> (<?= $unreadCount ?>)</li>
+</ul>
 
-<?php if ($flash): ?>
-    <div class="wp-notice <?= $flash['type'] === 'error' ? 'wp-notice-error' : '' ?>"><?= e($flash['message']) ?></div>
-<?php endif; ?>
-
-<div class="wp-tabs">
-    <a href="<?= e(url_path('/admin/inbox.php')) ?>" class="<?= $filter !== 'unread' ? 'active' : '' ?>">Semua (<?= $allCount ?>)</a>
-    <a href="<?= e(url_path('/admin/inbox.php?filter=unread')) ?>" class="<?= $filter === 'unread' ? 'active' : '' ?>">Belum Dibaca (<?= $unreadCount ?>)</a>
-</div>
-
-<div class="wp-card">
-    <div class="wp-card-body" style="padding: 0; overflow-x: auto;">
-        <table class="wp-table">
-            <thead>
-                <tr>
-                    <th style="width: 170px;">Pengirim</th>
-                    <th style="width: 190px;">Email / WhatsApp</th>
-                    <th>Pesan</th>
-                    <th style="width: 130px;">Tanggal</th>
-                    <th style="width: 110px;">Status</th>
-                    <th style="width: 190px;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($messages)): ?>
-                    <tr><td colspan="6">Belum ada pesan masuk.</td></tr>
-                <?php else: ?>
-                    <?php foreach ($messages as $m): ?>
-                        <?php $isRead = (int) $m['is_read'] === 1; ?>
-                        <tr class="<?= !$isRead ? 'is-unread' : '' ?>">
-                            <td><strong><?= e($m['name']) ?></strong></td>
-                            <td><?= e($m['contact']) ?></td>
-                            <td style="white-space: pre-wrap;"><?= e($m['message']) ?></td>
-                            <td>
-                                <?= e(format_date_id($m['created_at'])) ?>
-                                <div class="wp-help"><?= e(date('H:i', strtotime((string) $m['created_at']))) ?> WIB</div>
-                            </td>
-                            <td>
-                                <span class="wp-badge <?= $isRead ? 'wp-badge-read' : 'wp-badge-unread' ?>">
-                                    <?= $isRead ? 'Sudah Dibaca' : 'Belum Dibaca' ?>
-                                </span>
-                            </td>
-                            <td>
-                                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+<div class="wp-table-wrap">
+    <table class="wp-table">
+        <thead>
+            <tr>
+                <th style="width: 220px;">Pengirim</th>
+                <th>Pesan</th>
+                <th style="width: 120px;">Status</th>
+                <th style="width: 150px;">Tanggal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (empty($messages)): ?>
+                <tr><td colspan="4">Belum ada pesan masuk.</td></tr>
+            <?php else: ?>
+                <?php foreach ($messages as $m): ?>
+                    <?php $isRead = (int) $m['is_read'] === 1; ?>
+                    <tr class="<?= !$isRead ? 'is-unread' : '' ?>">
+                        <td>
+                            <?= e($m['name']) ?>
+                            <div class="wp-help"><?= e($m['contact']) ?></div>
+                            <ul class="row-actions">
+                                <li>
                                     <form method="POST" action="<?= e(url_path('/admin/inbox.php')) ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="toggle_read">
                                         <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
                                         <input type="hidden" name="is_read" value="<?= $isRead ? 0 : 1 ?>">
-                                        <button type="submit" class="wp-btn wp-btn-sm">
-                                            <?= $isRead ? 'Tandai Belum Dibaca' : 'Tandai Dibaca' ?>
-                                        </button>
+                                        <button type="submit" class="wp-btn-link"><?= $isRead ? 'Tandai Belum Dibaca' : 'Tandai Dibaca' ?></button>
                                     </form>
+                                </li>
+                                <li>
                                     <form method="POST" action="<?= e(url_path('/admin/inbox.php')) ?>" onsubmit="return confirm('Hapus pesan ini?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
-                                        <button type="submit" class="wp-btn wp-btn-danger wp-btn-sm">Hapus</button>
+                                        <button type="submit" class="wp-btn-danger">Hapus</button>
                                     </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+                                </li>
+                            </ul>
+                        </td>
+                        <td style="white-space: pre-wrap; overflow-wrap: anywhere;"><?= e($m['message']) ?></td>
+                        <td>
+                            <span class="wp-badge <?= $isRead ? 'wp-badge-read' : 'wp-badge-unread' ?>">
+                                <?= $isRead ? 'Sudah Dibaca' : 'Belum Dibaca' ?>
+                            </span>
+                        </td>
+                        <td>
+                            <?= e(format_date_id($m['created_at'])) ?>
+                            <div class="wp-help"><?= e(date('H:i', strtotime((string) $m['created_at']))) ?> WIB</div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </tbody>
+    </table>
 </div>
 
 <?php admin_footer(); ?>

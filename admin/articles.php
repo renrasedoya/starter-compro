@@ -54,78 +54,69 @@ if ($statusFilter === 'all') {
     $articles = $stmt->fetchAll();
 }
 
-$flash = flash_get('admin_articles');
 admin_header('Artikel', 'articles');
+admin_page_head('Artikel', ['Tambah Artikel' => url_path('/admin/article-form.php')], flash_get('admin_articles'));
+
+$filters = [
+    'all'       => ['Semua', $allCount, '/admin/articles.php'],
+    'published' => ['Published', $pubCount, '/admin/articles.php?status=published'],
+    'draft'     => ['Draft', $draftCount, '/admin/articles.php?status=draft'],
+];
 ?>
 
-<div class="wp-page-head">
-    <h1>Artikel</h1>
-    <a href="<?= e(url_path('/admin/article-form.php')) ?>" class="wp-btn wp-btn-primary">+ Tambah Artikel</a>
-</div>
+<ul class="wp-tabs">
+    <?php foreach ($filters as $key => [$label, $count, $path]): ?>
+        <li><a href="<?= e(url_path($path)) ?>" <?= $key === $statusFilter ? 'aria-current="page"' : '' ?>><?= e($label) ?></a> (<?= $count ?>)</li>
+    <?php endforeach; ?>
+</ul>
 
-<?php if ($flash): ?>
-    <div class="wp-notice <?= $flash['type'] === 'error' ? 'wp-notice-error' : '' ?>">
-        <?= e($flash['message']) ?>
-    </div>
-<?php endif; ?>
-
-<div class="wp-tabs">
-    <a href="<?= e(url_path('/admin/articles.php')) ?>" class="<?= $statusFilter === 'all' ? 'active' : '' ?>">Semua (<?= $allCount ?>)</a>
-    <a href="<?= e(url_path('/admin/articles.php?status=published')) ?>" class="<?= $statusFilter === 'published' ? 'active' : '' ?>">Published (<?= $pubCount ?>)</a>
-    <a href="<?= e(url_path('/admin/articles.php?status=draft')) ?>" class="<?= $statusFilter === 'draft' ? 'active' : '' ?>">Draft (<?= $draftCount ?>)</a>
-</div>
-
-<div class="wp-card">
-    <div class="wp-card-body" style="padding: 0; overflow-x: auto;">
-        <table class="wp-table">
-            <thead>
-                <tr>
-                    <th>Judul Artikel</th>
-                    <th>Kategori</th>
-                    <th>Status</th>
-                    <th>Tanggal</th>
-                    <th style="width: 190px;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($articles)): ?>
-                    <tr><td colspan="5">Belum ada artikel pada filter ini.</td></tr>
-                <?php else: ?>
-                    <?php foreach ($articles as $art): ?>
-                        <tr>
-                            <td>
-                                <a href="<?= e(url_path('/admin/article-form.php?id=' . (int) $art['id'])) ?>">
-                                    <strong><?= e($art['title']) ?></strong>
-                                </a>
-                                <div class="wp-help">/artikel/<?= e($art['slug']) ?></div>
-                            </td>
-                            <td><?= e($art['category_name'] ?: '-') ?></td>
-                            <td>
-                                <span class="wp-badge <?= $art['status'] === 'published' ? 'wp-badge-published' : 'wp-badge-draft' ?>">
-                                    <?= $art['status'] === 'published' ? 'Published' : 'Draft' ?>
-                                </span>
-                            </td>
-                            <td><?= e(format_date_id($art['published_at'] ?: $art['created_at'])) ?></td>
-                            <td>
-                                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                    <a href="<?= e(url_path('/admin/article-form.php?id=' . (int) $art['id'])) ?>" class="wp-btn wp-btn-sm">Edit</a>
-                                    <?php if ($art['status'] === 'published'): ?>
-                                        <a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>" target="_blank" rel="noopener" class="wp-btn wp-btn-sm">Lihat</a>
-                                    <?php endif; ?>
+<div class="wp-table-wrap">
+    <table class="wp-table">
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th style="width: 170px;">Kategori</th>
+                <th style="width: 110px;">Status</th>
+                <th style="width: 150px;">Tanggal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (empty($articles)): ?>
+                <tr><td colspan="4">Belum ada artikel pada filter ini.</td></tr>
+            <?php else: ?>
+                <?php foreach ($articles as $art): ?>
+                    <?php $editUrl = url_path('/admin/article-form.php?id=' . (int) $art['id']); ?>
+                    <tr>
+                        <td>
+                            <a href="<?= e($editUrl) ?>" class="row-title"><?= e($art['title']) ?></a>
+                            <div class="wp-help">/artikel/<?= e($art['slug']) ?></div>
+                            <ul class="row-actions">
+                                <li><a href="<?= e($editUrl) ?>">Edit</a></li>
+                                <li>
                                     <form method="POST" action="<?= e(url_path('/admin/articles.php')) ?>" onsubmit="return confirm('Hapus artikel ini?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $art['id'] ?>">
-                                        <button type="submit" class="wp-btn wp-btn-danger wp-btn-sm">Hapus</button>
+                                        <button type="submit" class="wp-btn-danger">Hapus</button>
                                     </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+                                </li>
+                                <?php if ($art['status'] === 'published'): ?>
+                                    <li><a href="<?= e(url_path('/artikel/' . $art['slug'])) ?>" target="_blank" rel="noopener">Lihat</a></li>
+                                <?php endif; ?>
+                            </ul>
+                        </td>
+                        <td><?= e($art['category_name'] ?: '—') ?></td>
+                        <td>
+                            <span class="wp-badge <?= $art['status'] === 'published' ? 'wp-badge-published' : 'wp-badge-draft' ?>">
+                                <?= $art['status'] === 'published' ? 'Published' : 'Draft' ?>
+                            </span>
+                        </td>
+                        <td><?= e(format_date_id($art['published_at'] ?: $art['created_at'])) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </tbody>
+    </table>
 </div>
 
 <?php admin_footer(); ?>

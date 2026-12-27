@@ -1,53 +1,132 @@
 # Starter Website Company Profile (Vibe Coding Edition)
 
-Starter template **Website Company Profile + Blog + Admin Panel** berbasis **Native PHP 8.x + SQLite**.
-Dirancang khusus untuk pemilik bisnis & peserta workshop non-teknis: **tanpa Composer, tanpa npm, tanpa proses build**, langsung jalan di laptop maupun di shared hosting cPanel!
+Template **Website Company Profile + Blog + Admin Panel** berbasis **Native PHP 8.x + SQLite**.
+Dirancang untuk pemilik bisnis & peserta workshop non-teknis: **tanpa Composer, tanpa npm, tanpa proses build**. Langsung jalan di laptop maupun di shared hosting cPanel.
+
+**Urutan untuk peserta:** [1. Buat salinan](#1-buat-salinan-milik-anda-sendiri) → [2. Jalankan di laptop](#2-jalankan-di-laptop) → [3. Isi data bisnis](#3-isi-data-bisnis-anda) → [4. Ubah tampilan dengan AI](#4-ubah-tampilan-dengan-ai) → [5. Online-kan](#5-online-kan-ke-cpanel) → [6. Cek sebelum dibagikan](#6-cek-sebelum-membagikan-link)
 
 ---
 
-## Fitur Utama
-- **Halaman Publik Lengkap:** Beranda, Daftar Artikel (`/artikel`), Detail Artikel (`/artikel/slug`), Halaman Kontak (`/kontak`).
-- **Admin Panel ala WordPress (`/admin`):**
-  - Dashboard ringkasan artikel & pesan masuk.
-  - Manajemen Artikel dengan layout 2 kolom + **Kotak SEO ala Yoast** (preview Google & hitung karakter) + upload Featured Image.
-  - Manajemen Kategori (tambah, edit nama/slug, hapus).
-  - Inbox Form Kontak (tandai sudah dibaca / belum dibaca, hapus pesan).
-  - Pengaturan Identitas Situs, Logo, Favicon, Default OG Image, **Header / Body / Footer Scripts** (untuk GTM, GA4, Meta Pixel), dan Ganti Password Admin.
-- **Database SQLite Otomatis:** Saat pertama kali dibuka, file `storage/database.sqlite` langsung dibuat & diisi contoh artikel + kategori secara otomatis.
-- **SEO Otomatis:** Meta title, meta description, Open Graph, `rel="canonical"` bersih (bebas parameter UTM), JSON-LD `Organization` (beranda) & `Article` (detail artikel), serta `/sitemap.xml` dan `/robots.txt` dinamis.
-- **Siap Google Tag Manager (GA4-Standard `dataLayer`):**
-  - `page_context` otomatis di setiap halaman (`page_type`, `page_title`, ditambah `article_category`, `article_slug`, `article_title` di halaman artikel).
-  - `generate_lead` (`form_name: "contact_form"`) otomatis saat form kontak berhasil dikirim.
-  - `cta_click` otomatis saat tombol dengan atribut `data-cta` diklik, ditambah `whatsapp_click` khusus tombol WhatsApp.
-- **Aman untuk Vibe Coding:** Sudah ada file `CLAUDE.md` dan `AGENTS.md` yang mengunci folder `core/`, `admin/`, dan `storage/` agar AI hanya mengubah tampilan di `frontend/` dan `assets/`.
+## 1. Buat Salinan Milik Anda Sendiri
+
+1. Di halaman GitHub template ini, klik tombol hijau **Use this template → Create a new repository**.
+2. Beri nama, misalnya `website-bisnis-saya`, lalu klik **Create repository**.
+3. Di repository **milik Anda sendiri**, klik **Code**, salin alamatnya, lalu jalankan di Terminal:
+   ```bash
+   git clone https://github.com/USERNAME_ANDA/website-bisnis-saya.git
+   ```
+
+Belum punya Git? Klik **Code → Download ZIP**, lalu ekstrak. Bisa juga memakai aplikasi GitHub Desktop.
 
 ---
 
-## 1. Cara Menjalankan di Laptop (Lokal)
+## 2. Jalankan di Laptop
 
-Pastikan PHP 8.x sudah terpasang di laptop Anda, lalu buka Terminal di dalam folder project ini dan jalankan:
+### Cek apakah PHP sudah terpasang
+Buka Terminal (Mac) atau PowerShell / Command Prompt (Windows), lalu ketik:
+
+```bash
+php -v
+```
+
+Jika muncul `PHP 8.x`, Anda siap. Jika muncul "command not found" atau "not recognized":
+- **Mac:** pasang [Homebrew](https://brew.sh), lalu jalankan `brew install php`.
+- **Windows:** pasang [Laragon](https://laragon.org) atau [XAMPP](https://www.apachefriends.org), lalu buka Terminal lewat aplikasi tersebut.
+
+Website ini membutuhkan ekstensi PHP `pdo_sqlite`, `mbstring`, `fileinfo`, dan `dom`. Cek daftarnya dengan `php -m`. Jika ada yang belum muncul, buka file `php.ini` (lokasinya terlihat dengan `php --ini`), lalu hapus tanda `;` di depan baris seperti `extension=pdo_sqlite`.
+
+### Buka Terminal di dalam folder project
+- **Mac:** ketik `cd ` (dengan spasi), seret folder project ke jendela Terminal, lalu tekan Enter.
+- **Windows:** buka folder project di File Explorer, klik kolom alamat di atas, ketik `cmd`, lalu tekan Enter.
+- **Cursor / VS Code / Antigravity:** buka folder project, lalu pilih menu **Terminal → New Terminal**.
+
+### Nyalakan website
 
 ```bash
 php -S localhost:8000 router.php
 ```
 
-*(Bisa juga `php -S localhost:8000`, namun menambahkan `router.php` membuat `/sitemap.xml` dan `/robots.txt` ikut jalan di server lokal.)*
+- **Website:** http://localhost:8000
+- **Admin Panel:** http://localhost:8000/admin (username `admin`, password `admin123`)
 
-Lalu buka di browser:
-- **Website Publik:** `http://localhost:8000`
-- **Admin Panel:** `http://localhost:8000/admin`
-
-### Login Admin Default
-- **Username:** `admin`
-- **Password:** `admin123`
-
-> **Penting:** Segera ganti password di menu **Pengaturan → Ganti Password Admin** setelah website online di hosting (minimal 8 karakter). Selama masih memakai `admin123`, peringatan akan terus muncul di Admin Panel.
->
-> Setelah 5 kali login gagal dalam 15 menit, login dari alamat IP tersebut dikunci sementara. Cukup tunggu sesuai menit yang tertulis di layar.
+Biarkan Terminal tetap terbuka selama website dipakai. Untuk mematikannya, tekan **Ctrl+C**. Jika muncul pesan "Address already in use", ganti angka `8000` menjadi `8001`.
 
 ---
 
-## 2. Struktur Folder
+## 3. Isi Data Bisnis Anda
+
+Login ke Admin Panel, lalu buka menu **Pengaturan**:
+- **Umum:** nama perusahaan, tagline, deskripsi, WhatsApp, email, alamat, Logo, **Favicon** (ikon kecil di tab browser), dan **Default OG Image** (gambar yang muncul saat link dibagikan di WhatsApp atau media sosial, ukuran 1200×630).
+- **Header & Footer Scripts:** kode Google Tag Manager, Google Analytics, atau Meta Pixel.
+- **Ganti Password:** ganti `admin123` dengan password Anda sendiri, minimal 8 karakter.
+
+Setelah 5 kali salah password dalam 15 menit, login dikunci sementara. Tunggu sesuai waktu yang tertulis di layar.
+
+---
+
+## 4. Ubah Tampilan dengan AI
+
+Buka folder project di Claude Code, Cursor, atau Antigravity, lalu ikuti contoh di [PROMPT-PESERTA.md](PROMPT-PESERTA.md). File `CLAUDE.md` dan `AGENTS.md` sudah mengarahkan AI agar tidak merusak Admin Panel, form kontak, SEO, dan pelacakan.
+
+---
+
+## 5. Online-kan ke cPanel
+
+Di menu **Select PHP Version**, pilih PHP 8.0 atau lebih baru dan aktifkan ekstensi `pdo_sqlite`, `mbstring`, `fileinfo`, dan `dom`. Setelah itu, pilih salah satu cara berikut.
+
+### Cara A: Upload ZIP (paling mudah)
+1. Di repository GitHub Anda, klik **Code → Download ZIP**.
+2. Di cPanel, buka **File Manager**. Klik **Settings** di kanan atas, centang **Show Hidden Files (dotfiles)**, lalu simpan. Langkah ini penting agar file `.htaccess` terlihat dan ikut terpindah.
+3. Masuk ke `public_html`, klik **Upload**, pilih file ZIP tadi, lalu klik **Extract**.
+4. Hasil ekstrak berada di dalam satu folder, misalnya `website-bisnis-saya-main`. Buka folder itu, pilih **semua** isinya termasuk `.htaccess`, lalu **Move** ke `public_html`.
+5. Buka domain Anda. Database dibuat otomatis saat pertama kali dibuka.
+
+Saat memperbarui website nanti, timpa file lama tetapi **jangan hapus folder `storage/` dan `uploads/`** di hosting. Di situlah database dan gambar Anda tersimpan.
+
+### Cara B: Git Version Control
+Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, sedangkan `public_html` biasanya sudah berisi file bawaan hosting. Karena itu, pakai folder baru untuk subdomain atau domain tambahan.
+
+1. Buka **Git Version Control → Create**.
+2. Masukkan alamat repository GitHub Anda, lalu isi **Repository Path** dengan folder kosong tersebut.
+3. Klik **Create**, lalu buka domain Anda.
+4. Setiap ada perubahan, push dari laptop, lalu klik **Manage → Pull or Deploy → Update from Remote**.
+
+### Catatan
+- **Isi Admin Panel di laptop tidak ikut online**, karena database dan gambar sengaja tidak disimpan di GitHub. Isi ulang di website online. Atau, matikan server lokal dengan Ctrl+C, lalu upload `storage/database.sqlite` dan isi folder `uploads/` lewat File Manager.
+- **Hosting dengan Nginx tidak membaca `.htaccess`**, sehingga URL dan perlindungan file database tidak otomatis bekerja. Pakai hosting Apache atau LiteSpeed (umumnya hosting cPanel), atau minta penyedia hosting menerapkan aturan yang sama.
+
+---
+
+## 6. Cek Sebelum Membagikan Link
+
+- [ ] Password `admin123` sudah diganti **di website yang online**, bukan hanya di laptop.
+- [ ] Nama, WhatsApp, email, dan alamat contoh sudah diganti di **Pengaturan**.
+- [ ] Angka contoh di beranda (`100+` klien, `98%` kepuasan, `24/7`) sudah diganti dengan data asli atau dihapus.
+- [ ] Artikel contoh sudah diganti atau dihapus.
+- [ ] Testimoni, jika ada, berasal dari klien asli.
+- [ ] Tombol WhatsApp dan form kontak sudah dicoba dari HP.
+
+---
+
+## Fitur Utama
+- **Halaman publik:** Beranda, daftar artikel (`/artikel`), detail artikel (`/artikel/slug`), dan kontak (`/kontak`).
+- **Admin Panel ala WordPress (`/admin`):** Dashboard, Artikel dengan kotak SEO dan preview Google, Kategori, Inbox Kontak, dan Pengaturan. Nyaman dipakai dari HP.
+- **SEO otomatis:** meta title & description, Open Graph dengan Default OG Image, Favicon, canonical, JSON-LD `Organization` & `Article`, `/sitemap.xml`, dan `/robots.txt`.
+- **Siap Google Tag Manager:** event `dataLayer` bawaan, lihat tabel di bawah.
+- **Database SQLite otomatis:** dibuat dan diisi contoh saat website pertama kali dibuka.
+
+## Daftar Event `dataLayer` untuk Praktik Google Tag Manager
+
+| Event | Kapan Muncul | Parameter Bawaan |
+|---|---|---|
+| `page_context` | Saat halaman dimuat | `page_type` (`home`, `article_list`, `article_detail`, `contact`), `page_title`, (+ `article_category`, `article_slug`, `article_title` di detail artikel) |
+| `whatsapp_click` | Saat tombol dengan `data-cta="whatsapp"` diklik | `cta_label`, `cta_location`, `link_url` |
+| `cta_click` | Saat tombol apa pun dengan `data-cta="..."` diklik, termasuk WhatsApp (`cta_type: "whatsapp"`) | `cta_type`, `cta_label`, `cta_location`, `link_url` |
+| `generate_lead` | Saat Form Kontak berhasil terkirim | `form_name: "contact_form"` |
+
+Cara memasang: login ke `/admin` → **Pengaturan → Header & Footer Scripts**, tempel kode GTM `<head>` di **Header Scripts** dan kode GTM `<noscript>` di **Body Scripts**, lalu klik **Simpan Perubahan**.
+
+## Struktur Folder
 
 ```text
 starter-compro/
@@ -67,43 +146,11 @@ starter-compro/
 
 ---
 
-## 3. Cara Push ke GitHub & Jadikan Template Repository (Untuk Instruktur)
+## Catatan untuk Instruktur
 
-1. Buat repository baru (kosong) di GitHub, misalnya `starter-compro-vibe-coding`.
-2. Di dalam folder `starter-compro`, jalankan:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial starter company profile"
-   git branch -M main
-   git remote add origin https://github.com/USERNAME_ANDA/starter-compro-vibe-coding.git
-   git push -u origin main
-   ```
-   *(File `storage/*.sqlite` sudah otomatis diabaikan oleh `.gitignore`, jadi database lokal tidak akan ikut ter-push.)*
-3. Di halaman repository GitHub, buka tab **Settings** → centang **Template repository**.
-4. Peserta cukup klik tombol hijau **Use this template → Create a new repository** untuk punya salinan sendiri!
+Agar peserta bisa memakai tombol **Use this template**:
+1. Buka repository template di GitHub, lalu masuk ke tab **Settings**.
+2. Di bagian **General**, centang **Template repository**.
+3. Bagikan link repository ke peserta dan minta mereka mulai dari langkah 1.
 
----
-
-## 4. Cara Deploy ke cPanel Shared Hosting (Lewat Git Version Control)
-
-1. Login ke **cPanel** hosting Anda.
-2. Pastikan versi PHP hosting minimal **PHP 8.0 / 8.1 / 8.2 / 8.3** dan ekstensi **pdo_sqlite**, **dom**, **fileinfo**, dan **mbstring** aktif (di menu *Select PHP Version*).
-3. Buka menu **Git™ Version Control** → klik **Create**.
-4. Masukkan URL repository GitHub Anda, dan arahkan *Repository Path* ke folder domain (misalnya `public_html` atau folder subdomain Anda).
-5. Klik **Create**. Setelah selesai, klik **Manage → Pull or Deploy → Update from Remote**.
-6. Buka domain Anda di browser — database SQLite akan otomatis dibuat dan website langsung aktif!
-7. Setiap kali selesai vibe coding di laptop, cukup `git add . && git commit -m "Update tampilan" && git push`, lalu klik **Update from Remote** di cPanel.
-
----
-
-## 5. Daftar Event `dataLayer` untuk Praktik Google Tag Manager
-
-| Event | Kapan Muncul | Parameter Bawaan |
-|---|---|---|
-| `page_context` | Saat halaman dimuat | `page_type` (`home`, `article_list`, `article_detail`, `contact`), `page_title`, (+ `article_category`, `article_slug`, `article_title` di detail artikel) |
-| `whatsapp_click` | Saat tombol dengan `data-cta="whatsapp"` diklik | `cta_label`, `cta_location`, `link_url` |
-| `cta_click` | Saat tombol apa pun dengan `data-cta="..."` diklik, termasuk WhatsApp (`cta_type: "whatsapp"`) | `cta_type`, `cta_label`, `cta_location`, `link_url` |
-| `generate_lead` | Saat Form Kontak berhasil terkirim | `form_name: "contact_form"` |
-
-Untuk memasang Google Tag Manager, cukup login ke `/admin` → **Pengaturan** → tempel kode GTM `<head>` di **Header Scripts** dan kode GTM `<noscript>` di **Body Scripts**, lalu klik **Simpan Pengaturan**.
+Database (`storage/*.sqlite*`), `.env`, dan isi `uploads/` sudah diabaikan oleh `.gitignore`, jadi data lokal Anda tidak ikut ter-push.

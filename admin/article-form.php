@@ -156,202 +156,145 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $categories = db()->query('SELECT * FROM categories ORDER BY name ASC')->fetchAll();
-$flash = flash_get('admin_article_form');
 $siteName = get_setting('site_name', 'Company Profile');
+$siteFavicon = get_setting('site_favicon');
 $baseArticleUrl = site_url('/artikel/');
 
-admin_header($isEdit ? 'Edit Artikel' : 'Tambah Artikel Baru', 'articles');
+admin_header($isEdit ? 'Edit Artikel' : 'Tambah Artikel', $isEdit ? 'articles' : 'article-form');
+admin_page_head(
+    $isEdit ? 'Edit Artikel' : 'Tambah Artikel',
+    $isEdit ? ['Tambah Artikel' => url_path('/admin/article-form.php')] : [],
+    $error !== '' ? ['message' => $error, 'type' => 'error'] : flash_get('admin_article_form')
+);
 ?>
-
-<div class="wp-page-head">
-    <h1><?= $isEdit ? 'Edit Artikel' : 'Tambah Artikel Baru' ?></h1>
-    <div style="display: flex; gap: 8px;">
-        <a href="<?= e(url_path('/admin/articles.php')) ?>" class="wp-btn">← Semua Artikel</a>
-        <?php if ($isEdit && $article['status'] === 'published'): ?>
-            <a href="<?= e(url_path('/artikel/' . $article['slug'])) ?>" target="_blank" rel="noopener" class="wp-btn">Lihat Artikel ↗</a>
-        <?php endif; ?>
-    </div>
-</div>
-
-<?php if ($flash): ?>
-    <div class="wp-notice"><?= e($flash['message']) ?></div>
-<?php endif; ?>
-<?php if ($error !== ''): ?>
-    <div class="wp-notice wp-notice-error"><?= e($error) ?></div>
-<?php endif; ?>
 
 <form method="POST" action="<?= e(url_path('/admin/article-form.php' . ($isEdit ? '?id=' . $id : ''))) ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= $id ?>">
 
     <div class="wp-editor-grid">
-        <!-- KOLOM KIRI: Judul, Slug, Konten, Kotak SEO Yoast-style -->
+        <!-- KOLOM KIRI: Judul + Permalink, Konten, Ringkasan, Kotak SEO -->
         <div>
-            <div class="wp-card">
-                <div class="wp-card-body">
-                    <div class="wp-field">
-                        <label for="art_title">Judul Artikel *</label>
-                        <input
-                            type="text"
-                            id="art_title"
-                            name="title"
-                            class="wp-input wp-title-input"
-                            required
-                            placeholder="Tulis judul artikel yang jelas dan menarik..."
-                            value="<?= e($article['title']) ?>"
-                        >
-                    </div>
-
-                    <div class="wp-field">
-                        <label for="art_slug">Slug / Alamat URL</label>
-                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <span style="font-size: 12.5px; color: var(--wp-muted);"><?= e($baseArticleUrl) ?></span>
-                            <input
-                                type="text"
-                                id="art_slug"
-                                name="slug"
-                                class="wp-input"
-                                style="flex: 1; min-width: 200px;"
-                                placeholder="otomatis-dari-judul"
-                                value="<?= e($article['slug']) ?>"
-                            >
-                        </div>
-                        <div class="wp-help">Kosongkan agar otomatis dibuat dari judul artikel.</div>
-                    </div>
-
-                    <div class="wp-field">
-                        <label for="art_excerpt">Ringkasan Singkat (Excerpt)</label>
-                        <textarea
-                            id="art_excerpt"
-                            name="excerpt"
-                            rows="2"
-                            class="wp-textarea"
-                            placeholder="Ringkasan 1–2 kalimat yang tampil di kartu daftar artikel..."
-                        ><?= e($article['excerpt']) ?></textarea>
-                    </div>
-
-                    <div class="wp-field" style="margin-bottom: 0;">
-                        <label for="art_content">Isi Artikel</label>
-                        <div class="wp-toolbar">
-                            <button type="button" onclick="wrapText('<strong>', '</strong>')">Bold</button>
-                            <button type="button" onclick="wrapText('<em>', '</em>')">Italic</button>
-                            <button type="button" onclick="wrapText('<h2>', '</h2>')">Subjudul H2</button>
-                            <button type="button" onclick="wrapText('<h3>', '</h3>')">Subjudul H3</button>
-                            <button type="button" onclick="wrapText('<ul>\n  <li>', '</li>\n</ul>')">Daftar Bullet</button>
-                            <button type="button" onclick="wrapText('<a href=&quot;https://&quot;>', '</a>')">Link</button>
-                        </div>
-                        <textarea
-                            id="art_content"
-                            name="content"
-                            rows="14"
-                            class="wp-textarea"
-                            placeholder="Tulis isi artikel di sini. Boleh teks biasa (pisahkan paragraf dengan Enter 2x) atau HTML dasar..."
-                        ><?= e($article['content']) ?></textarea>
-                    </div>
+            <div id="titlediv">
+                <label for="art_title" class="screen-reader-text">Judul artikel</label>
+                <input type="text" id="art_title" name="title" class="wp-input wp-title-input" required placeholder="Tambahkan judul" value="<?= e($article['title']) ?>">
+                <div class="wp-permalink">
+                    <label for="art_slug">Permalink:</label>
+                    <span><?= e($baseArticleUrl) ?></span>
+                    <input type="text" id="art_slug" name="slug" class="wp-input" placeholder="otomatis-dari-judul" value="<?= e($article['slug']) ?>">
+                    <?php if ($isEdit && $article['status'] === 'published'): ?>
+                        <a href="<?= e(url_path('/artikel/' . $article['slug'])) ?>" target="_blank" rel="noopener">Lihat Artikel</a>
+                    <?php endif; ?>
                 </div>
             </div>
+
+            <div class="wp-editor-box">
+                <label for="art_content" class="screen-reader-text">Isi artikel</label>
+                <div class="wp-toolbar">
+                    <button type="button" onclick="wrapText('<strong>', '</strong>')">Bold</button>
+                    <button type="button" onclick="wrapText('<em>', '</em>')">Italic</button>
+                    <button type="button" onclick="wrapText('<h2>', '</h2>')">Subjudul H2</button>
+                    <button type="button" onclick="wrapText('<h3>', '</h3>')">Subjudul H3</button>
+                    <button type="button" onclick="wrapText('<ul>\n  <li>', '</li>\n</ul>')">Daftar Bullet</button>
+                    <button type="button" onclick="wrapText('<a href=&quot;https://&quot;>', '</a>')">Link</button>
+                </div>
+                <textarea id="art_content" name="content" rows="18" class="wp-textarea" placeholder="Tulis isi artikel di sini. Boleh teks biasa (pisahkan paragraf dengan Enter 2x) atau HTML dasar..."><?= e($article['content']) ?></textarea>
+            </div>
+
+            <section class="wp-card is-collapsible">
+                <div class="wp-card-header"><h2>Ringkasan</h2></div>
+                <div class="wp-card-body">
+                    <label for="art_excerpt" class="screen-reader-text">Ringkasan artikel</label>
+                    <textarea id="art_excerpt" name="excerpt" rows="2" class="wp-textarea"><?= e($article['excerpt']) ?></textarea>
+                    <div class="wp-help">1–2 kalimat yang tampil di kartu daftar artikel.</div>
+                </div>
+            </section>
 
             <!-- KOTAK SEO ALA YOAST -->
-            <div class="wp-card">
-                <div class="wp-card-header">
-                    <span>Pengaturan SEO (Preview Google)</span>
-                    <span style="font-size: 12px; color: var(--wp-muted); font-weight: 400;">Opsional — otomatis terisi dari judul jika kosong</span>
-                </div>
+            <section class="wp-card is-collapsible">
+                <div class="wp-card-header"><h2>SEO (Preview Google)</h2></div>
                 <div class="wp-card-body">
                     <div class="yoast-preview">
-                        <div class="yoast-url" id="seo_preview_url"><?= e($baseArticleUrl . ($article['slug'] ?: 'judul-artikel-anda')) ?></div>
-                        <div class="yoast-title" id="seo_preview_title"><?= e($article['meta_title'] ?: ($article['title'] ?: 'Judul Artikel Anda — ' . $siteName)) ?></div>
-                        <div class="yoast-desc" id="seo_preview_desc"><?= e($article['meta_description'] ?: ($article['excerpt'] ?: 'Cuplikan deskripsi artikel Anda di hasil pencarian Google akan muncul di sini.')) ?></div>
+                        <div class="yoast-site">
+                            <span class="yoast-favicon">
+                                <?php if ($siteFavicon !== ''): ?>
+                                    <img src="<?= e(url_path('/' . ltrim($siteFavicon, '/'))) ?>" alt="">
+                                <?php else: ?>
+                                    <?= e(mb_strtoupper(mb_substr($siteName, 0, 1))) ?>
+                                <?php endif; ?>
+                            </span>
+                            <div>
+                                <div class="yoast-site-name"><?= e($siteName) ?></div>
+                                <div class="yoast-url" id="seo_preview_url"><?= e($baseArticleUrl . ($article['slug'] ?: 'judul-artikel-anda')) ?></div>
+                            </div>
+                        </div>
+                        <div class="yoast-title" id="seo_preview_title"></div>
+                        <div class="yoast-desc" id="seo_preview_desc"></div>
                     </div>
 
                     <div class="wp-field">
-                        <label for="meta_title">
-                            Meta Title
-                            <span class="yoast-counter" id="meta_title_count">0 / 60</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="meta_title"
-                            name="meta_title"
-                            class="wp-input"
-                            maxlength="120"
-                            placeholder="Idealnya 50–60 karakter"
-                            value="<?= e($article['meta_title']) ?>"
-                        >
+                        <label for="meta_title">Meta Title</label>
+                        <input type="text" id="meta_title" name="meta_title" class="wp-input" maxlength="120" placeholder="Idealnya 30–60 karakter" value="<?= e($article['meta_title']) ?>">
+                        <div class="yoast-meter" id="meta_title_meter"><div class="yoast-bar"><span></span></div><span class="yoast-counter"></span></div>
                     </div>
 
-                    <div class="wp-field" style="margin-bottom: 0;">
-                        <label for="meta_description">
-                            Meta Description
-                            <span class="yoast-counter" id="meta_desc_count">0 / 160</span>
-                        </label>
-                        <textarea
-                            id="meta_description"
-                            name="meta_description"
-                            rows="3"
-                            class="wp-textarea"
-                            maxlength="260"
-                            placeholder="Ringkasan menarik agar orang tertarik mengklik di Google (idealnya 120–155 karakter)"
-                        ><?= e($article['meta_description']) ?></textarea>
+                    <div class="wp-field">
+                        <label for="meta_description">Meta Description</label>
+                        <textarea id="meta_description" name="meta_description" rows="3" class="wp-textarea" maxlength="260" placeholder="Ringkasan menarik agar orang tertarik mengklik di Google (idealnya 70–155 karakter)"><?= e($article['meta_description']) ?></textarea>
+                        <div class="yoast-meter" id="meta_desc_meter"><div class="yoast-bar"><span></span></div><span class="yoast-counter"></span></div>
                     </div>
+                    <div class="wp-help">Opsional. Jika kosong, otomatis memakai judul dan ringkasan artikel.</div>
                 </div>
-            </div>
+            </section>
         </div>
 
         <!-- KOLOM KANAN: Publish, Kategori, Featured Image -->
         <div>
-            <div class="wp-card">
-                <div class="wp-card-header">Publish</div>
+            <section class="wp-card is-collapsible">
+                <div class="wp-card-header"><h2>Publish</h2></div>
                 <div class="wp-card-body">
                     <div class="wp-field">
-                        <label for="art_status">Status Artikel</label>
+                        <label for="art_status">Status</label>
                         <select id="art_status" name="status" class="wp-select">
-                            <option value="published" <?= $article['status'] === 'published' ? 'selected' : '' ?>>Published (Tayang di Website)</option>
-                            <option value="draft" <?= $article['status'] === 'draft' ? 'selected' : '' ?>>Draft (Belum Tayang)</option>
+                            <option value="published" <?= $article['status'] === 'published' ? 'selected' : '' ?>>Published (tayang di website)</option>
+                            <option value="draft" <?= $article['status'] === 'draft' ? 'selected' : '' ?>>Draft (belum tayang)</option>
                         </select>
                     </div>
-                    <button type="submit" class="wp-btn wp-btn-primary" style="width: 100%; padding: 9px;">
-                        <?= $isEdit ? 'Update Artikel' : 'Publish / Simpan Artikel' ?>
-                    </button>
                 </div>
-            </div>
+                <div class="wp-card-footer">
+                    <button type="submit" class="wp-btn wp-btn-primary"><?= $isEdit ? 'Update Artikel' : 'Simpan Artikel' ?></button>
+                </div>
+            </section>
 
-            <div class="wp-card">
-                <div class="wp-card-header">
-                    <span>Kategori</span>
-                    <a href="<?= e(url_path('/admin/categories.php')) ?>" style="font-size: 12px; font-weight: 400;">Kelola</a>
-                </div>
+            <section class="wp-card is-collapsible">
+                <div class="wp-card-header"><h2>Kategori</h2></div>
                 <div class="wp-card-body">
-                    <div class="wp-field" style="margin-bottom: 0;">
-                        <select name="category_id" class="wp-select">
-                            <option value="0">— Tanpa Kategori —</option>
-                            <?php foreach ($categories as $cat): ?>
-                                <option value="<?= (int) $cat['id'] ?>" <?= (int) $article['category_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
-                                    <?= e($cat['name']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                    <div class="wp-checklist" role="radiogroup" aria-label="Kategori artikel">
+                        <?php foreach (array_merge([['id' => 0, 'name' => 'Tanpa Kategori']], $categories) as $cat): ?>
+                            <label>
+                                <input type="radio" name="category_id" value="<?= (int) $cat['id'] ?>" <?= (int) $article['category_id'] === (int) $cat['id'] ? 'checked' : '' ?>>
+                                <?= e($cat['name']) ?>
+                            </label>
+                        <?php endforeach; ?>
                     </div>
+                    <div class="wp-help"><a href="<?= e(url_path('/admin/categories.php')) ?>">Kelola kategori</a></div>
                 </div>
-            </div>
+            </section>
 
-            <div class="wp-card">
-                <div class="wp-card-header">Featured Image</div>
+            <section class="wp-card is-collapsible">
+                <div class="wp-card-header"><h2>Featured Image</h2></div>
                 <div class="wp-card-body">
                     <?php if (!empty($article['featured_image'])): ?>
-                        <div style="margin-bottom: 12px;">
-                            <img src="<?= e(url_path('/' . ltrim((string) $article['featured_image'], '/'))) ?>" alt="Featured image" style="width: 100%; border-radius: 4px; border: 1px solid var(--wp-border-light);">
-                            <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 400; font-size: 12.5px; color: var(--wp-danger);">
-                                <input type="checkbox" name="remove_featured_image" value="1"> Hapus gambar ini
-                            </label>
-                        </div>
+                        <img src="<?= e(url_path('/' . ltrim((string) $article['featured_image'], '/'))) ?>" alt="Featured image saat ini" class="wp-featured-image">
+                        <label class="wp-remove-image">
+                            <input type="checkbox" name="remove_featured_image" value="1"> Hapus gambar ini
+                        </label>
                     <?php endif; ?>
-                    <div class="wp-field" style="margin-bottom: 0;">
-                        <input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp,image/gif" class="wp-input">
-                        <div class="wp-help">Format JPG, PNG, WebP, atau GIF. Maksimal <?= e(max_upload_label()) ?>.</div>
-                    </div>
+                    <label for="featured_image" class="screen-reader-text">Pilih featured image</label>
+                    <input type="file" id="featured_image" name="featured_image" accept="image/jpeg,image/png,image/webp,image/gif" class="wp-input">
+                    <div class="wp-help">Format JPG, PNG, WebP, atau GIF. Maksimal <?= e(max_upload_label()) ?>.</div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </form>
@@ -376,14 +319,21 @@ function wrapText(openTag, closeTag) {
   var pUrl = document.getElementById('seo_preview_url');
   var pTitle = document.getElementById('seo_preview_title');
   var pDesc = document.getElementById('seo_preview_desc');
-  var cTitle = document.getElementById('meta_title_count');
-  var cDesc = document.getElementById('meta_desc_count');
   var baseUrl = <?= json_encode($baseArticleUrl) ?>;
   var siteName = <?= json_encode($siteName) ?>;
   var slugTouched = isEdit && slugEl.value.trim() !== '';
 
   function toSlug(str) {
     return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function updateMeter(id, length, min, max) {
+    var meter = document.getElementById(id);
+    var state = length === 0 ? '' : (length > max ? 'bad' : (length < min ? 'warn' : 'good'));
+    var note = { '': '', bad: ' · Terlalu panjang', warn: ' · Terlalu pendek', good: ' · Pas' }[state];
+    meter.className = 'yoast-meter ' + state;
+    meter.querySelector('.yoast-bar span').style.width = Math.min(100, length / max * 100) + '%';
+    meter.querySelector('.yoast-counter').textContent = length + ' / ' + max + note;
   }
 
   function refreshSeoPreview() {
@@ -395,13 +345,8 @@ function wrapText(openTag, closeTag) {
     pTitle.textContent = mTitle;
     pDesc.textContent = mDesc;
 
-    var tLen = metaTitleEl.value.trim().length;
-    cTitle.textContent = tLen + ' / 60';
-    cTitle.className = 'yoast-counter ' + (tLen > 60 ? 'warn' : (tLen >= 30 ? 'good' : ''));
-
-    var dLen = metaDescEl.value.trim().length;
-    cDesc.textContent = dLen + ' / 160';
-    cDesc.className = 'yoast-counter ' + (dLen > 160 ? 'warn' : (dLen >= 70 ? 'good' : ''));
+    updateMeter('meta_title_meter', metaTitleEl.value.trim().length, 30, 60);
+    updateMeter('meta_desc_meter', metaDescEl.value.trim().length, 70, 155);
   }
 
   slugEl.addEventListener('input', function () { slugTouched = true; refreshSeoPreview(); });
