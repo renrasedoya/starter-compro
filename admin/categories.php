@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $stmt->execute([$name, $slug, $id]);
             flash_set('admin_cats', 'Kategori "' . $name . '" berhasil diperbarui.');
         } elseif ($action === 'delete') {
-            $id = (int) ($_POST['id'] ?? 0);
+            $id = (int) input_string($_POST, 'id');
             if ($id > 0) {
                 $stmt = db()->prepare('DELETE FROM categories WHERE id = ?');
                 $stmt->execute([$id]);

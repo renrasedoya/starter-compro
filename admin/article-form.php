@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_admin();
 require_once __DIR__ . '/layout.php';
 
-$id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+$id = (int) (input_string($_GET, 'id') ?: input_string($_POST, 'id'));
 $isEdit = $id > 0;
 $article = [
     'id'               => 0,
@@ -33,30 +33,37 @@ if ($isEdit) {
     $article = $found;
 }
 
+$categories = db()->query('SELECT * FROM categories ORDER BY name ASC')->fetchAll();
+
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (post_exceeds_server_limit()) {
         $error = 'Artikel belum tersimpan karena ukuran file terlalu besar. Maksimal ' . max_upload_label() . '. Tekan tombol Kembali di browser agar tulisan Anda tidak hilang, lalu pilih gambar yang lebih kecil.';
-    } elseif (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
     } else {
-        $title = trim((string) ($_POST['title'] ?? ''));
-        $rawSlug = trim((string) ($_POST['slug'] ?? ''));
-        $categoryId = (int) ($_POST['category_id'] ?? 0);
-        $excerpt = trim((string) ($_POST['excerpt'] ?? ''));
-        $content = trim((string) ($_POST['content'] ?? ''));
-        $status = (string) ($_POST['status'] ?? 'draft');
+        $title = input_string($_POST, 'title');
+        $rawSlug = input_string($_POST, 'slug');
+        $categoryId = (int) input_string($_POST, 'category_id');
+        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) {
+            $categoryId = 0; // kategorinya bisa saja baru dihapus di tab lain
+        }
+        $excerpt = input_string($_POST, 'excerpt');
+        $content = input_string($_POST, 'content');
+        $status = input_string($_POST, 'status');
         if (!in_array($status, ['draft', 'published'], true)) {
             $status = 'draft';
         }
-        $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
-        $metaDesc = trim((string) ($_POST['meta_description'] ?? ''));
+        $metaTitle = input_string($_POST, 'meta_title');
+        $metaDesc = input_string($_POST, 'meta_description');
         $oldImage = (string) $article['featured_image'];
         $featuredImage = !empty($_POST['remove_featured_image']) ? '' : $oldImage;
 
         // Upload paling akhir, agar validasi yang gagal tidak meninggalkan file yatim di uploads/
-        if ($title === '') {
+        if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+            $error = 'Artikel belum tersimpan karena sesi login sempat berganti. Tulisan Anda masih ada di bawah, silakan simpan sekali lagi.';
+        } elseif ($title === '') {
             $error = 'Judul artikel wajib diisi.';
+        } elseif ($status === 'published' && $content === '') {
+            $error = 'Artikel belum tersimpan karena isinya masih kosong. Tulis isinya dulu, atau pilih status Draft.';
         } else {
             $upload = upload_image($_FILES['featured_image'] ?? [], 'artikel');
             if ($upload['ok']) {
@@ -155,7 +162,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$categories = db()->query('SELECT * FROM categories ORDER BY name ASC')->fetchAll();
 $siteName = get_setting('site_name', 'Company Profile');
 $siteFavicon = get_setting('site_favicon');
 $baseArticleUrl = site_url('/artikel/');
@@ -195,7 +201,7 @@ admin_page_head(
                     <button type="button" onclick="wrapText('<em>', '</em>')">Italic</button>
                     <button type="button" onclick="wrapText('<h2>', '</h2>')">Subjudul H2</button>
                     <button type="button" onclick="wrapText('<h3>', '</h3>')">Subjudul H3</button>
-                    <button type="button" onclick="wrapText('<ul>\n  <li>', '</li>\n</ul>')">Daftar Bullet</button>
+                    <button type="button" onclick="wrapText('<ul>\n  <li>', '</li>\n</ul>', '</li>\n  <li>')">Daftar Bullet</button>
                     <button type="button" onclick="wrapText('<a href=&quot;https://&quot;>', '</a>')">Link</button>
                 </div>
                 <textarea id="art_content" name="content" rows="18" class="wp-textarea" placeholder="Tulis isi artikel di sini. Boleh teks biasa (pisahkan paragraf dengan Enter 2x) atau HTML dasar..."><?= e($article['content']) ?></textarea>
@@ -277,7 +283,7 @@ admin_page_head(
                             </label>
                         <?php endforeach; ?>
                     </div>
-                    <div class="wp-help"><a href="<?= e(url_path('/admin/categories.php')) ?>">Kelola kategori</a></div>
+                    <div class="wp-help"><a href="<?= e(url_path('/admin/categories.php')) ?>" target="_blank" rel="noopener">Kelola kategori</a></div>
                 </div>
             </section>
 
@@ -300,12 +306,13 @@ admin_page_head(
 </form>
 
 <script>
-function wrapText(openTag, closeTag) {
+function wrapText(openTag, closeTag, lineSeparator) {
   var ta = document.getElementById('art_content');
   if (!ta) return;
   var start = ta.selectionStart, end = ta.selectionEnd;
   var selected = ta.value.substring(start, end) || 'Teks di sini';
-  ta.value = ta.value.substring(0, start) + openTag + selected + closeTag + ta.value.substring(end);
+  if (lineSeparator) selected = selected.trim().split(/\s*\n\s*/).join(lineSeparator);
+  ta.setRangeText(openTag + selected + closeTag, start, end, 'end');
   ta.focus();
 }
 
@@ -319,8 +326,8 @@ function wrapText(openTag, closeTag) {
   var pUrl = document.getElementById('seo_preview_url');
   var pTitle = document.getElementById('seo_preview_title');
   var pDesc = document.getElementById('seo_preview_desc');
-  var baseUrl = <?= json_encode($baseArticleUrl) ?>;
-  var siteName = <?= json_encode($siteName) ?>;
+  var baseUrl = <?= json_encode($baseArticleUrl, JSON_HEX_TAG) ?>;
+  var siteName = <?= json_encode($siteName, JSON_HEX_TAG) ?>;
   var slugTouched = isEdit && slugEl.value.trim() !== '';
 
   function toSlug(str) {
@@ -358,6 +365,32 @@ function wrapText(openTag, closeTag) {
   metaTitleEl.addEventListener('input', refreshSeoPreview);
   metaDescEl.addEventListener('input', refreshSeoPreview);
   refreshSeoPreview();
+
+  // Sesi login bisa habis saat menulis lama. Sapa server berkala, dan ambil token terbaru sebelum menyimpan agar tulisan tidak hilang
+  var form = titleEl.form;
+  var contentEl = document.getElementById('art_content');
+  var unsaved = <?= $error !== '' ? 'true' : 'false' ?>;
+  var saving = false;
+  function refreshToken() {
+    return fetch(form.action, { redirect: 'error' }).then(function (res) { return res.text(); }).then(function (html) {
+      form.csrf_token.value = new DOMParser().parseFromString(html, 'text/html').querySelector('[name="csrf_token"]').value;
+    });
+  }
+  setInterval(function () { refreshToken().catch(function () {}); }, 5 * 60 * 1000);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (saving) return; // tombol ditekan dua kali
+    saving = true;
+    setTimeout(function () { saving = false; }, 30000);
+    refreshToken().then(function () { form.submit(); }, function () {
+      saving = false;
+      alert('Artikel BELUM tersimpan karena sesi login habis atau internet terputus.\n\nTulisan Anda masih aman di halaman ini. Login lagi di tab baru, lalu kembali ke sini dan simpan sekali lagi.');
+    });
+  });
+  window.addEventListener('pageshow', function () { saving = false; }); // kembali ke halaman ini lewat tombol Back
+  window.addEventListener('beforeunload', function (e) {
+    if (!saving && (unsaved || contentEl.value !== contentEl.defaultValue)) e.preventDefault();
+  });
 })();
 </script>
 
