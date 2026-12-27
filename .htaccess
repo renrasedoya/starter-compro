@@ -1,0 +1,20 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir akses langsung ke folder sensitif
+    RewriteRule ^storage/ - [F,L]
+    RewriteRule ^core/ - [F,L]
+
+    # Sitemap & Robots dinamis
+    RewriteRule ^sitemap\.xml$ index.php?route=sitemap [L,QSA]
+    RewriteRule ^robots\.txt$ index.php?route=robots [L,QSA]
+
+    # Biarkan file & folder asli (CSS, JS, gambar, /admin) dilayani langsung
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Arahkan sisanya ke front controller index.php
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>

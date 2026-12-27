@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+/** @var array|null $contactResult */
+/** @var string $redirectTarget */
+$flash = flash_get('contact_status');
+$redirectTo = $redirectTarget ?? '/kontak';
+?>
+<div class="card">
+    <h3 style="margin-bottom: 6px;">Kirim Pesan kepada Kami</h3>
+    <p style="margin-bottom: 20px; flex: 0;">Isi formulir singkat di bawah ini, tim kami akan merespons pada hari kerja.</p>
+
+    <?php if ($flash): ?>
+        <div class="alert alert-success"><?= e($flash['message']) ?></div>
+    <?php endif; ?>
+
+    <?php if (!empty($contactResult) && !$contactResult['ok']): ?>
+        <div class="alert alert-error"><?= e($contactResult['error'] ?? 'Terjadi kesalahan.') ?></div>
+    <?php endif; ?>
+
+    <form method="POST" action="<?= e(url_path('/kontak')) ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="form_action" value="contact_submit">
+        <input type="hidden" name="redirect_to" value="<?= e($redirectTo) ?>">
+
+        <!-- Honeypot anti-spam (jangan dihapus) -->
+        <div class="hp-field" aria-hidden="true">
+            <label for="website_url">Website</label>
+            <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="contact_name">Nama Lengkap *</label>
+            <input
+                type="text"
+                id="contact_name"
+                name="name"
+                class="form-control"
+                required
+                placeholder="Contoh: Budi Santoso"
+                value="<?= e($_POST['name'] ?? '') ?>"
+            >
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="contact_info">Nomor WhatsApp / Email *</label>
+            <input
+                type="text"
+                id="contact_info"
+                name="contact"
+                class="form-control"
+                required
+                placeholder="Contoh: 0812-3456-7890 atau budi@perusahaan.id"
+                value="<?= e($_POST['contact'] ?? '') ?>"
+            >
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="contact_message">Pesan atau Kebutuhan Anda *</label>
+            <textarea
+                id="contact_message"
+                name="message"
+                rows="4"
+                class="form-control"
+                required
+                placeholder="Ceritakan singkat kebutuhan bisnis Anda..."
+            ><?= e($_POST['message'] ?? '') ?></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Kirim Pesan Sekarang
+        </button>
+    </form>
+</div>

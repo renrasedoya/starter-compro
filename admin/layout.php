@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
+{
+    $settings = get_all_settings();
+    $siteName = $settings['site_name'] ?? 'Admin Panel';
+    $unreadCount = (int) db()->query('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0')->fetchColumn();
+    $admin = current_admin();
+    ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($pageTitle) ?> — Admin <?= e($siteName) ?></title>
+    <link rel="stylesheet" href="<?= e(url_path('/admin/admin.css')) ?>">
+</head>
+<body>
+<div class="wp-wrap">
+    <aside class="wp-sidebar">
+        <div class="wp-brand">
+            <span>Panel Admin</span>
+        </div>
+        <ul class="wp-nav">
+            <li><a href="<?= e(url_path('/admin/index.php')) ?>" class="<?= $activeNav === 'dashboard' ? 'active' : '' ?>">Dashboard</a></li>
+            <li><a href="<?= e(url_path('/admin/articles.php')) ?>" class="<?= $activeNav === 'articles' ? 'active' : '' ?>">Artikel</a></li>
+            <li><a href="<?= e(url_path('/admin/categories.php')) ?>" class="<?= $activeNav === 'categories' ? 'active' : '' ?>">Kategori</a></li>
+            <li>
+                <a href="<?= e(url_path('/admin/inbox.php')) ?>" class="<?= $activeNav === 'inbox' ? 'active' : '' ?>">
+                    <span>Pesan Masuk</span>
+                    <?php if ($unreadCount > 0): ?>
+                        <span class="wp-pill-count"><?= $unreadCount ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
+            <li><a href="<?= e(url_path('/admin/settings.php')) ?>" class="<?= $activeNav === 'settings' ? 'active' : '' ?>">Pengaturan</a></li>
+            <li class="wp-nav-divider"></li>
+            <li><a href="<?= e(url_path('/')) ?>" target="_blank" rel="noopener">Lihat Website ↗</a></li>
+            <li><a href="<?= e(url_path('/admin/logout.php')) ?>">Keluar</a></li>
+        </ul>
+    </aside>
+
+    <div class="wp-main">
+        <header class="wp-topbar">
+            <div><strong><?= e($siteName) ?></strong></div>
+            <div style="font-size: 13px; color: var(--wp-muted);">
+                Halo, <strong><?= e($admin['username'] ?? 'admin') ?></strong>
+            </div>
+        </header>
+        <main class="wp-content">
+    <?php
+}
+
+function admin_footer(): void
+{
+    ?>
+        </main>
+    </div>
+</div>
+</body>
+</html>
+    <?php
+}

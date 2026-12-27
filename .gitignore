@@ -1,0 +1,22 @@
+# Konfigurasi rahasia (password, API key)
+.env
+
+# Database SQLite lokal (otomatis dibuat ulang saat pertama kali dijalankan)
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.db
+storage/*.sqlite-journal
+storage/*.sqlite-wal
+storage/*.sqlite-shm
+
+# File upload lokal (kecuali .htaccess dan .gitkeep)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
