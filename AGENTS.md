@@ -16,7 +16,7 @@ Saat peserta meminta perubahan tampilan, warna, font, layout, copywriting, atau 
 ## 2. Area Terkunci (JANGAN Diubah Kecuali Diminta Secara Eksplisit)
 **Dilarang keras** mengubah, memindahkan, atau menghapus file di area berikut saat peserta hanya meminta ubah desain/isi frontend:
 - `core/` (koneksi PDO SQLite, inisialisasi & seed DB, auth, CSRF, upload gambar, helper SEO/JSON-LD/canonical/dataLayer, script hooks, contact handler, sitemap/robots)
-- `admin/` (halaman login, dashboard, manajemen artikel + kotak SEO ala Yoast, kategori, inbox form kontak, pengaturan situs/script/password)
+- `admin/` (halaman login, dashboard, manajemen artikel + kotak SEO ala Yoast, kategori, inbox form kontak, pengguna/ganti password, pengaturan situs/script)
 - `storage/` (database `database.sqlite` dan proteksi `.htaccess`)
 - `uploads/` (folder file upload admin & `.htaccess`)
 - `index.php`, `router.php`, `.htaccess` (routing URL bersih, sitemap.xml, robots.txt)
@@ -26,7 +26,7 @@ Jika permintaan peserta terpaksa menyentuh `core/` atau `admin/`, **konfirmasi d
 **Fitur yang sengaja tidak ada.** Jangan menambahkan atau menawarkan fitur berikut:
 - Lupa password / reset password lewat email
 - Tombol backup atau restore database
-- Tambah user, multi-user, atau pengaturan role (menu **Pengguna** memang hanya untuk ganti password)
+- Tambah user, multi-user, atau pengaturan role (menu **Pengguna** memang hanya untuk melihat info akun dan ganti password)
 
 ---
 

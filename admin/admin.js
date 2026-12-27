@@ -62,7 +62,7 @@
     header.appendChild(button);
   });
 
-  // Tab Pengaturan mengikuti #anchor di alamat, jadi link ke #ganti-password langsung membuka tab yang tepat
+  // Tab Pengaturan mengikuti #anchor di alamat, jadi #scripts tetap terbuka setelah disimpan atau di-refresh
   var panels = document.querySelectorAll('.nav-tab-panel');
   function showTab(id) {
     panels.forEach(function (panel) { panel.hidden = panel.id !== id; });
@@ -71,13 +71,6 @@
       tab.classList.toggle('nav-tab-active', active);
       if (active) tab.setAttribute('aria-current', 'true');
       else tab.removeAttribute('aria-current');
-    });
-    var activeNav = id === 'ganti-password' ? 'users' : 'settings';
-    ['settings', 'users'].forEach(function (key) {
-      var item = sidebar.querySelector('[data-nav="' + key + '"]');
-      item.classList.toggle('is-active', key === activeNav);
-      if (key === activeNav) item.querySelector('a').setAttribute('aria-current', 'page');
-      else item.querySelector('a').removeAttribute('aria-current');
     });
   }
   function showTabFromHash() {

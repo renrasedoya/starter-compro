@@ -31,8 +31,7 @@ $imageSettings = [
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $section = input_string($_POST, 'section') ?: 'general';
-    $tabs = ['password' => '#ganti-password', 'general' => input_string($_POST, 'tab') === 'scripts' ? '#scripts' : ''];
-    $returnUrl = url_path('/admin/settings.php') . ($tabs[$section] ?? '');
+    $returnUrl = url_path('/admin/settings.php') . (input_string($_POST, 'tab') === 'scripts' ? '#scripts' : '');
 
     if (post_exceeds_server_limit()) {
         flash_set('admin_settings', 'Total ukuran file terlalu besar, jadi tidak ada yang disimpan. Maksimal ' . max_upload_label() . ' per gambar, silakan upload satu per satu.', 'error');
@@ -86,24 +85,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             delete_upload($oldPath);
             flash_set('admin_settings', $imageSettings[$key]['label'] . ' berhasil dihapus.');
         }
-    } elseif ($section === 'password') {
-        // Password tidak di-trim: spasi di awal/akhir bisa jadi memang bagian dari password
-        [$current, $newPass, $confirm] = array_map(
-            static fn (string $key): string => is_string($_POST[$key] ?? null) ? $_POST[$key] : '',
-            ['current_password', 'new_password', 'confirm_password']
-        );
-
-        if ($newPass !== $confirm) {
-            flash_set('admin_settings', 'Konfirmasi password baru tidak cocok.', 'error');
-        } else {
-            $admin = current_admin();
-            $res = change_admin_password((int) ($admin['id'] ?? 0), $current, $newPass);
-            if ($res['ok']) {
-                flash_set('admin_settings', (string) $res['message']);
-            } else {
-                flash_set('admin_settings', (string) $res['error'], 'error');
-            }
-        }
     }
 
     header('Location: ' . $returnUrl);
@@ -124,7 +105,6 @@ admin_page_head('Pengaturan Website', [], flash_get('admin_settings'));
 <nav class="nav-tab-wrapper" aria-label="Bagian pengaturan">
     <a href="#umum" class="nav-tab">Umum</a>
     <a href="#scripts" class="nav-tab">Header &amp; Footer Scripts</a>
-    <a href="#ganti-password" class="nav-tab">Ganti Password</a>
 </nav>
 
 <!-- Tab Umum dan Scripts satu form, jadi isian di kedua tab selalu ikut tersimpan -->
@@ -224,30 +204,5 @@ admin_page_head('Pengaturan Website', [], flash_get('admin_settings'));
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="remove_image">
 </form>
-
-<section class="nav-tab-panel" id="ganti-password" aria-label="Ganti Password">
-    <form method="POST" action="<?= e(url_path('/admin/settings.php')) ?>">
-        <?= csrf_field() ?>
-        <input type="hidden" name="section" value="password">
-        <table class="form-table" role="presentation">
-            <tr>
-                <th scope="row"><label for="current_password">Password Saat Ini</label></th>
-                <td><input type="password" id="current_password" name="current_password" class="wp-input" required autocomplete="current-password"></td>
-            </tr>
-            <tr>
-                <th scope="row"><label for="new_password">Password Baru</label></th>
-                <td>
-                    <input type="password" id="new_password" name="new_password" class="wp-input" required minlength="8" autocomplete="new-password">
-                    <div class="wp-help">Minimal 8 karakter dan tidak boleh memakai password bawaan.</div>
-                </td>
-            </tr>
-            <tr>
-                <th scope="row"><label for="confirm_password">Ulangi Password Baru</label></th>
-                <td><input type="password" id="confirm_password" name="confirm_password" class="wp-input" required minlength="8" autocomplete="new-password"></td>
-            </tr>
-        </table>
-        <p><button type="submit" class="wp-btn wp-btn-primary">Ganti Password</button></p>
-    </form>
-</section>
 
 <?php admin_footer(); ?>

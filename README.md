@@ -58,7 +58,8 @@ Biarkan Terminal tetap terbuka selama website dipakai. Untuk mematikannya, tekan
 Login ke Admin Panel, lalu buka menu **Pengaturan**:
 - **Umum:** nama perusahaan, tagline, deskripsi, WhatsApp, email, alamat, Logo, **Favicon** (ikon kecil di tab browser), dan **Default OG Image** (gambar yang muncul saat link dibagikan di WhatsApp atau media sosial, ukuran 1200×630).
 - **Header & Footer Scripts:** kode Google Tag Manager, Google Analytics, atau Meta Pixel.
-- **Ganti Password:** ganti `admin123` dengan password Anda sendiri, minimal 8 karakter.
+
+Setelah itu, buka menu **Pengguna** dan ganti password `admin123` dengan password Anda sendiri, minimal 8 karakter.
 
 Setelah 5 kali salah password dalam 15 menit, login dikunci sementara. Tunggu sesuai waktu yang tertulis di layar.
 
@@ -110,7 +111,7 @@ Cocok jika Anda sering memperbarui website. Folder tujuannya harus **kosong**, s
 
 ## Fitur Utama
 - **Halaman publik:** Beranda, daftar artikel (`/artikel`), detail artikel (`/artikel/slug`), dan kontak (`/kontak`).
-- **Admin Panel ala WordPress (`/admin`):** Dashboard, Artikel dengan kotak SEO dan preview Google, Kategori, Inbox Kontak, dan Pengaturan. Nyaman dipakai dari HP.
+- **Admin Panel ala WordPress (`/admin`):** Dashboard, Inbox dari form kontak, Artikel dengan kotak SEO dan preview Google, Kategori, Pengguna untuk ganti password, dan Pengaturan. Nyaman dipakai dari HP.
 - **SEO otomatis:** meta title & description, Open Graph dengan Default OG Image, Favicon, canonical, JSON-LD `Organization` & `Article`, `/sitemap.xml`, dan `/robots.txt`.
 - **Siap Google Tag Manager:** event `dataLayer` bawaan, lihat tabel di bawah.
 - **Database SQLite otomatis:** dibuat dan diisi contoh saat website pertama kali dibuka.
