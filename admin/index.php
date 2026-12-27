@@ -23,8 +23,8 @@ $recentMessages = db()->query("
     LIMIT 5
 ")->fetchAll();
 
-admin_header('Dasbor', 'dashboard');
-admin_page_head('Dasbor', ['Tambah Artikel' => url_path('/admin/article-form.php')]);
+admin_header('Dashboard', 'dashboard');
+admin_page_head('Dashboard', ['Tambah Artikel' => url_path('/admin/article-form.php')]);
 ?>
 
 <div class="wp-dashboard">

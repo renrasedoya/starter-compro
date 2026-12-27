@@ -36,14 +36,14 @@ function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
     $unreadCount = (int) db()->query('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0')->fetchColumn();
     $admin = current_admin();
     $menu = [
-        'dashboard' => ['label' => 'Dasbor', 'path' => '/admin/index.php'],
-        'inbox'     => ['label' => 'Pesan', 'path' => '/admin/inbox.php', 'count' => $unreadCount],
+        'dashboard' => ['label' => 'Dashboard', 'path' => '/admin/index.php'],
+        'inbox'     => ['label' => 'Inbox', 'path' => '/admin/inbox.php', 'count' => $unreadCount],
         'articles'  => ['label' => 'Artikel', 'path' => '/admin/articles.php', 'children' => [
             'articles'     => ['label' => 'Semua Artikel', 'path' => '/admin/articles.php'],
             'article-form' => ['label' => 'Tambah Artikel', 'path' => '/admin/article-form.php'],
             'categories'   => ['label' => 'Kategori', 'path' => '/admin/categories.php'],
         ]],
-        'users'     => ['label' => 'Pengguna', 'path' => '/admin/settings.php#ganti-password'],
+        'users'     => ['label' => 'Pengguna', 'path' => '/admin/users.php'],
         'settings'  => ['label' => 'Pengaturan', 'path' => '/admin/settings.php'],
     ];
     ?>
@@ -68,7 +68,7 @@ function admin_header(string $pageTitle, string $activeNav = 'dashboard'): void
     <details class="wp-user-menu">
         <summary class="wp-topbar-item">Halo, <?= e($admin['username'] ?? 'admin') ?></summary>
         <div class="wp-user-dropdown">
-            <a href="<?= e(url_path('/admin/settings.php#ganti-password')) ?>">Ganti Password</a>
+            <a href="<?= e(url_path('/admin/users.php')) ?>">Ganti Password</a>
             <form method="POST" action="<?= e(url_path('/admin/logout.php')) ?>">
                 <?= csrf_field() ?>
                 <button type="submit">Keluar</button>
@@ -134,7 +134,7 @@ function admin_page_head(string $title, array $actions = [], ?array $flash = nul
             <p>
                 <strong>Password admin masih bawaan (<?= e(DEFAULT_ADMIN_PASSWORD) ?>).</strong>
                 Siapa pun bisa menebaknya dan masuk ke panel ini.
-                <a href="<?= e(url_path('/admin/settings.php#ganti-password')) ?>">Ganti password sekarang</a>
+                <a href="<?= e(url_path('/admin/users.php')) ?>">Ganti password sekarang</a>
             </p>
         </div>
         <?php
